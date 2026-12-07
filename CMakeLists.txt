@@ -23,7 +23,9 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(monocle)
 
 pybind11_add_module(_monocle_portal
-	bindings/bindings.cpp
+	bindings/chain_impl.cpp
+	bindings/package.cpp
+	bindings/utils.cpp
 )
 
 target_link_libraries(_monocle_portal PRIVATE monocle_lib)
@@ -33,3 +35,6 @@ install(TARGETS _monocle_portal
     LIBRARY DESTINATION monocle_portal
     RUNTIME DESTINATION monocle_portal
 )
+
+# python -m pip install -e . -Ccmake.build-type=RelWithDebInfo
+# python -m pip install -e . -Ccmake.build-type=Release

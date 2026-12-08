@@ -1,6 +1,6 @@
 #include "decls.hpp"
 
-PYBIND11_MODULE(_monocle_portal, m)
+PYBIND11_MODULE(_monocle_portal_cpp, m)
 {
     m.def("_generate_chain_impl",
           &mon_bindings::GenerateChain,

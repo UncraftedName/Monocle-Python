@@ -3,7 +3,7 @@ import collections
 import typing
 import numpy
 import enum
-from . import _monocle_portal
+from . import _monocle_portal_cpp
 
 type float_array_like = collections.abc.Sequence[float] | numpy.typing.ArrayLike
 type float_like = float | numpy.float32
@@ -115,4 +115,4 @@ def generate_chain(
             options.entry_portal = Color.BLUE
         else:
             options.entry_portal = Color.ORANGE
-    return _monocle_portal._generate_chain_impl(portal_pair, entity, options)
+    return _monocle_portal_cpp._generate_chain_impl(portal_pair, entity, options)

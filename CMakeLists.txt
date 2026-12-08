@@ -23,16 +23,16 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(monocle)
 
-pybind11_add_module(_monocle_portal
+pybind11_add_module(_monocle_portal_cpp
 	bindings/chain_impl.cpp
 	bindings/package.cpp
 	bindings/utils.cpp
 )
 
-target_link_libraries(_monocle_portal PRIVATE monocle_lib)
-target_include_directories(_monocle_portal PRIVATE ${monocle_SOURCE_DIR})
+target_link_libraries(_monocle_portal_cpp PRIVATE monocle_lib)
+target_include_directories(_monocle_portal_cpp PRIVATE ${monocle_SOURCE_DIR})
 
-install(TARGETS _monocle_portal
+install(TARGETS _monocle_portal_cpp
     LIBRARY DESTINATION monocle_portal
     RUNTIME DESTINATION monocle_portal
 )

@@ -117,6 +117,24 @@ def generate_chain(
         entity: Entity,
         options: ChainOptions | None = None,
 ) -> ChainResult:
+    """Computes the series of teleports that would happen to an entity.
+
+    When an entity is teleported, it may get teleported multiple times in one
+    tick. This function iterates through that process (up to a maximum number
+    of teleports), provides the final entity position, and possibly other more
+    detailed information about the "teleport chain".
+
+    Args:
+        - portal_pair: The two linked portals doing the teleports.
+        - entity: The entity being teleported.
+        - options: Additional options for chain generation. If none are given,
+            the default options are used and the entity is assumed to be
+            teleporting from the closest portal.
+
+    Returns:
+        Detailed information about the final entity and chain state, as well as
+        intermediate steps depending on the options.
+    """
     if options is None:
         options = ChainOptions()
         # set default first portal

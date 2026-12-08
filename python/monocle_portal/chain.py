@@ -3,49 +3,61 @@ import collections
 import typing
 import numpy
 import enum
+import re
+import abc
 from . import _monocle_portal_cpp
 
 type float_array_like = collections.abc.Sequence[float] | numpy.typing.ArrayLike
 type float_like = float | numpy.float32
 
+FLOAT_PATTERN = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+FLOAT_PATTERN3 = fr"^.*?({FLOAT_PATTERN})[^\d.eE+-]+?({FLOAT_PATTERN})[^\d.eE+-]+?({FLOAT_PATTERN}).*$"
+FLOAT_RE3 = re.compile(FLOAT_PATTERN3)
+
+PLAYER_STAND_HEIGHT = 72
+PLAYER_CROUCH_HEIGHT = 36
+
+
+class Entity(abc.ABC):
+    @abc.abstractmethod
+    def get_center(self) -> numpy.ndarray[numpy.float32]:
+        pass
+
 
 @dataclass
-class Entity:
+class PlayerEntity(Entity):
     origin: float_array_like
+    crouched: bool
+
+    @classmethod
+    def from_str(cls, s: str, *, crouched: bool) -> typing.Self:
+        m = FLOAT_RE3.match(s)
+        if m is None:
+            raise ValueError(f"Failed to extract floats from \"{s}\"")
+        arr = numpy.float32((m.group(1), m.group(2), m.group(3)))
+        return cls(arr, crouched)
+
+    @classmethod
+    def from_center(cls, center: float_array_like, *, crouched: bool) -> typing.Self:
+        height = PLAYER_CROUCH_HEIGHT if crouched else PLAYER_STAND_HEIGHT
+        arr = numpy.float32((center[0], center[1], center[2] - height * 0.5))
+        return cls(arr, crouched)
+
+    def get_setpos_cmd(self) -> str:
+        return f"setpos {self.origin[0]:.9g} {self.origin[1]:.9g} {self.origin[2]:.9g}"
+
+    def get_center(self):
+        height = PLAYER_CROUCH_HEIGHT if self.crouched else PLAYER_STAND_HEIGHT
+        return numpy.float32((self.origin[0], self.origin[1], self.origin[2] + height * 0.5))
+
+
+@dataclass
+class BallEntity(Entity):
     center: float_array_like
-    is_player: bool
-    player_crouched: bool | None
-    radius: float_like | None
+    radius: float_like
 
-    @classmethod
-    def create_from_player_origin(cls, origin: float_array_like, *, crouched: bool) -> typing.Self:
-        return Entity(
-            origin=origin,
-            center=None,
-            is_player=True,
-            player_crouched=crouched,
-            radius=None,
-        )
-
-    @classmethod
-    def create_from_player_center(cls, center: float_array_like, *, crouched: bool) -> typing.Self:
-        return Entity(
-            origin=None,
-            center=center,
-            is_player=True,
-            player_crouched=crouched,
-            radius=None,
-        )
-
-    @classmethod
-    def create_ball(cls, center: float_array_like, radius: float_like) -> typing.Self:
-        return Entity(
-            origin=None,
-            center=center,
-            is_player=False,
-            player_crouched=None,
-            radius=radius,
-        )
+    def get_center(self):
+        return numpy.float32(self.center)
 
 
 class RecordFlag(enum.IntFlag):
@@ -68,7 +80,7 @@ class GameVersion(enum.IntEnum):
 @dataclass
 class ChainOptions:
     game_version: GameVersion = GameVersion.V_5135
-    project_on_first_portal: bool = True
+    project_to_first_portal: bool = False
     entry_portal: Color = Color.BLUE
     entity_owned_by_entry_portal: bool = True
     map_origin_empty: bool = False
@@ -108,7 +120,7 @@ def generate_chain(
     if options is None:
         options = ChainOptions()
         # set default first portal
-        ent_pos = numpy.asarray(entity.center if entity.center is not None else entity.origin)[:3]
+        ent_pos = entity.get_center()
         blue_pos = numpy.asarray(portal_pair.blue.pos)[:3]
         orange_pos = numpy.asarray(portal_pair.orange.pos)[:3]
         if numpy.linalg.norm(ent_pos - blue_pos) < numpy.linalg.norm(ent_pos - orange_pos):

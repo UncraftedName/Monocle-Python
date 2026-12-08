@@ -36,32 +36,19 @@ static mon::PortalPair ConvertPortalPairToNative(py::handle h, mon::GameVersion 
 
 static mon::Entity ConvertEntityToNative(py::handle h)
 {
-    RequireNonNull(h, MON_PARAM_NAME_CHAIN_ENT);
+    auto my_mod = py::module_::import("monocle_portal");
+    auto c_player = my_mod.attr("PlayerEntity");
+    auto c_ball = my_mod.attr("BallEntity");
 
-    const auto origin = h.attr("origin");
-    const auto center = h.attr("center");
-    bool is_player = GetPrimType<bool>(h.attr("is_player"), MON_PARAM_NAME_CHAIN_ENT ".is_player");
-
-    if (is_player) {
-        if (origin.is_none() == center.is_none()) {
-            throw py::attribute_error("'" MON_PARAM_NAME_CHAIN_ENT
-                                      "': should have either non-null origin or non-null center");
-        }
-        bool crouched = GetPrimType<bool>(h.attr("player_crouched"), MON_PARAM_NAME_CHAIN_ENT ".player_crouched");
-        if (origin.is_none()) {
-            mon::Vector pos = GetVec3(center, MON_PARAM_NAME_CHAIN_ENT ".center");
-            return mon::Entity::CreatePlayerFromCenter(pos, crouched);
-        } else {
-            mon::Vector pos = GetVec3(origin, MON_PARAM_NAME_CHAIN_ENT ".origin");
-            return mon::Entity::CreatePlayerFromOrigin(pos, crouched);
-        }
+    if (py::isinstance(h, c_player)) {
+        return mon::Entity::CreatePlayerFromOrigin(GetVec3(h.attr("origin"), "PlayerEntity.origin"),
+                                                   GetPrimType<bool>(h.attr("crouched"), "PlayerEntity.crouched"));
+    } else if (py::isinstance(h, c_ball)) {
+        return mon::Entity::CreateBall(GetVec3(h.attr("center"), "BallEntity.center"),
+                                       GetPrimType<float>(h.attr("radius"), "BallEntity.radius"));
     } else {
-        mon::Vector pos = GetVec3(center, MON_PARAM_NAME_CHAIN_ENT ".center");
-        float radius = GetPrimType<float>(h.attr("radius"), MON_PARAM_NAME_CHAIN_ENT ".radius");
-        return mon::Entity::CreateBall(pos, radius);
+        throw py::type_error("'" MON_PARAM_NAME_CHAIN_ENT "' is not an instance of PlayerEntity or BallEntity");
     }
-
-    return mon::Entity();
 }
 
 static std::pair<mon::TeleportChainParams, mon::GameVersion> ConvertParamsToNative(py::handle h)
@@ -70,7 +57,7 @@ static std::pair<mon::TeleportChainParams, mon::GameVersion> ConvertParamsToNati
     mon::TeleportChainParams params;
 
     params.project_to_first_portal_plane =
-        GetPrimType<bool>(h.attr("project_on_first_portal"), MON_PARAM_NAME_CHAIN_OPTS ".project_on_first_portal");
+        GetPrimType<bool>(h.attr("project_to_first_portal"), MON_PARAM_NAME_CHAIN_OPTS ".project_to_first_portal");
     params.ent_owned_by_entry_portal = GetPrimType<bool>(h.attr("entity_owned_by_entry_portal"),
                                                          MON_PARAM_NAME_CHAIN_OPTS ".entity_owned_by_entry_portal");
     params.map_origin_empty =
@@ -99,10 +86,10 @@ static std::pair<mon::TeleportChainParams, mon::GameVersion> ConvertParamsToNati
 }
 
 struct PyEntBuilder {
-    py::object h_ctor_player, h_ctor_ball;
+    py::object c_player, c_ball;
 
-    PyEntBuilder(const py::object& h_ent_class)
-        : h_ctor_player(h_ent_class.attr("create_from_player_origin")), h_ctor_ball(h_ent_class.attr("create_ball"))
+    PyEntBuilder(const py::object& module_ref)
+        : c_player{module_ref.attr("PlayerEntity")}, c_ball{module_ref.attr("BallEntity")}
     {}
 
     py::object Build(const mon::Entity& e)
@@ -110,8 +97,8 @@ struct PyEntBuilder {
         const mon::Vector& pos = e.is_player ? e.player.origin : e.ball.center;
         py::tuple pos_tup = py::make_tuple(pos[0], pos[1], pos[2]);
         if (e.is_player)
-            return h_ctor_player(pos_tup, py::arg("crouched") = e.player.crouched);
-        return h_ctor_ball(pos_tup, e.ball.radius);
+            return c_player(pos_tup, py::arg("crouched") = e.player.crouched);
+        return c_ball(pos_tup, e.ball.radius);
     }
 };
 
@@ -121,7 +108,7 @@ static py::object ConvertResultToPython(const mon::TeleportChainParams& params, 
     auto c_color = my_mod.attr("Color");
     auto c_result = my_mod.attr("ChainResult");
 
-    PyEntBuilder entBuilder(my_mod.attr("Entity"));
+    PyEntBuilder entBuilder{my_mod};
 
     py::object p_ents;
     if (params.record_flags & mon::TCRF_RECORD_ENTITY) {

@@ -1,5 +1,7 @@
 from .chain import (
     Entity,
+    PlayerEntity,
+    BallEntity,
     Portal,
     PortalPair,
     RecordFlag,
@@ -7,12 +9,16 @@ from .chain import (
     GameVersion,
     ChainOptions,
     ChainResult,
+    PLAYER_STAND_HEIGHT,
+    PLAYER_CROUCH_HEIGHT,
     generate_chain,
 )
 
 __all__ = [
     "generate_chain",
     "Entity",
+    "PlayerEntity",
+    "BallEntity",
     "Portal",
     "PortalPair",
     "RecordFlag",
@@ -20,4 +26,6 @@ __all__ = [
     "GameVersion",
     "ChainOptions",
     "ChainResult",
+    "PLAYER_STAND_HEIGHT",
+    "PLAYER_CROUCH_HEIGHT",
 ]

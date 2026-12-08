@@ -1,4 +1,5 @@
 import monocle_portal as mon
+import dataclasses
 
 blue = mon.Portal(
     pos=(255.96875, -161.01294, 54.031242),
@@ -12,7 +13,9 @@ orange = mon.Portal(
 
 pp = mon.PortalPair(blue, orange, last_placed=mon.Color.BLUE)
 
-ent = mon.Entity.create_from_player_center((-127.96876, -191.24300, 182.03125), crouched=True)
+# ent = mon.PlayerEntity.from_center((-127.96876, -191.24300, 182.03125), crouched=True)
+
+ent = mon.PlayerEntity.from_str("setpos -127.96876, -191.24300, 182.03125", crouched=True)
 
 res = mon.generate_chain(pp, ent)
 

@@ -100,6 +100,16 @@ class PortalPair:
     orange: Portal
     last_placed: Color
 
+    def new_location_cmd(self) -> str:
+        def _single_cmd(p: Portal, name: str) -> str:
+            return 'ent_fire {0} newlocation "{1:.9g} {2:.9g} {3:.9g} {4:.9g} {5:.9g} {6:.9g}"'.format(
+                name, p.pos[0], p.pos[1], p.pos[2], p.ang[0], p.ang[1], p.ang[2]
+            )
+        bs = _single_cmd(self.blue, "blue")
+        os = _single_cmd(self.orange, "orange")
+        p1s, p2s = (os, bs) if self.last_placed == Color.BLUE else (bs, os)
+        return f"{p1s}; {p2s}"
+
 
 @dataclass(frozen=True)
 class ChainResult:

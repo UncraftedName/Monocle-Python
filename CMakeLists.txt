@@ -26,7 +26,6 @@ FetchContent_MakeAvailable(monocle)
 pybind11_add_module(_monocle_portal_cpp
 	bindings/chain_impl.cpp
 	bindings/package.cpp
-	bindings/utils.cpp
 )
 
 target_link_libraries(_monocle_portal_cpp PRIVATE monocle_lib)

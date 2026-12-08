@@ -1,12 +1,12 @@
-#include "decls.hpp"
+#pragma once
+
+#include <pybind11/pybind11.h>
+
+#include "teleport_chain/generate.hpp"
 
 #include <format>
 
 namespace mpc {
-
-// missing attributes produce attribute error
-// bad types give type error
-// bad array shapes give value error
 
 void RequireNonNull(py::handle h, std::string_view name)
 {
@@ -31,6 +31,16 @@ mon::Vector GetVec3(py::handle h, std::string_view name)
     }
 
     return ret;
+}
+
+template <typename T>
+T GetPrimType(py::handle h, std::string_view name)
+{
+    RequireNonNull(h, name);
+    py::detail::make_caster<T> caster;
+    if (caster.load(h, true))
+        return py::detail::cast_op<T>(std::move(caster));
+    throw py::type_error(std::format("Unexpected type for '{}'", name));
 }
 
 } // namespace mpc

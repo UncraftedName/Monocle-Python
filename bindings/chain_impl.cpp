@@ -1,6 +1,59 @@
-#include "decls.hpp"
+#include "config.hpp"
+#include "utils.hpp"
 
 namespace mpc {
+
+class EntBuilder {
+    EntBuilder(EntBuilder&) = delete;
+    EntBuilder(EntBuilder&&) = delete;
+
+    inline static std::unique_ptr<EntBuilder> inst;
+
+    // python-side classes for player & ball
+    py::object c_player;
+    py::object c_ball;
+
+    EntBuilder()
+    {
+        auto my_mod = py::module_::import(MON_PACKAGE_NAME);
+        c_player = my_mod.attr(MON_PY_ENT_PLAYER_CLASS);
+        c_ball = my_mod.attr(MON_PY_ENT_BALL_CLASS);
+        // release handles to python classes on unload
+        mpc::RegisterShutdown([] { inst.reset(); });
+    }
+
+public:
+    static EntBuilder& Singleton()
+    {
+        if (!inst)
+            inst = std::unique_ptr<EntBuilder>(new EntBuilder{});
+        return *inst;
+    }
+
+    mon::Entity EntToNative(py::handle h)
+    {
+        if (py::isinstance(h, c_player)) {
+            return mon::Entity::CreatePlayerFromOrigin(
+                GetVec3(h.attr("origin"), MON_PY_ENT_PLAYER_CLASS ".origin"),
+                GetPrimType<bool>(h.attr("crouched"), MON_PY_ENT_PLAYER_CLASS ".crouched"));
+        } else if (py::isinstance(h, c_ball)) {
+            return mon::Entity::CreateBall(GetVec3(h.attr("center"), MON_PY_ENT_BALL_CLASS ".center"),
+                                           GetPrimType<float>(h.attr("radius"), MON_PY_ENT_BALL_CLASS ".radius"));
+        } else {
+            throw py::type_error("'" MON_PARAM_NAME_CHAIN_ENT "' is not an instance of " MON_PY_ENT_PLAYER_CLASS
+                                 " or " MON_PY_ENT_BALL_CLASS);
+        }
+    }
+
+    py::object EntToPy(const mon::Entity& e)
+    {
+        const mon::Vector& pos = e.is_player ? e.player.origin : e.ball.center;
+        py::tuple pos_tup = py::make_tuple(pos[0], pos[1], pos[2]);
+        if (e.is_player)
+            return c_player(pos_tup, py::arg("crouched") = e.player.crouched);
+        return c_ball(pos_tup, e.ball.radius);
+    }
+};
 
 static mon::PortalPair ConvertPortalPairToNative(py::handle h, mon::GameVersion gv)
 {
@@ -32,23 +85,6 @@ static mon::PortalPair ConvertPortalPairToNative(py::handle h, mon::GameVersion 
         order,
         gv,
     };
-}
-
-static mon::Entity ConvertEntityToNative(py::handle h)
-{
-    auto my_mod = py::module_::import("monocle_portal");
-    auto c_player = my_mod.attr("PlayerEntity");
-    auto c_ball = my_mod.attr("BallEntity");
-
-    if (py::isinstance(h, c_player)) {
-        return mon::Entity::CreatePlayerFromOrigin(GetVec3(h.attr("origin"), "PlayerEntity.origin"),
-                                                   GetPrimType<bool>(h.attr("crouched"), "PlayerEntity.crouched"));
-    } else if (py::isinstance(h, c_ball)) {
-        return mon::Entity::CreateBall(GetVec3(h.attr("center"), "BallEntity.center"),
-                                       GetPrimType<float>(h.attr("radius"), "BallEntity.radius"));
-    } else {
-        throw py::type_error("'" MON_PARAM_NAME_CHAIN_ENT "' is not an instance of PlayerEntity or BallEntity");
-    }
 }
 
 static std::pair<mon::TeleportChainParams, mon::GameVersion> ConvertParamsToNative(py::handle h)
@@ -85,36 +121,19 @@ static std::pair<mon::TeleportChainParams, mon::GameVersion> ConvertParamsToNati
     return {params, gv};
 }
 
-struct PyEntBuilder {
-    py::object c_player, c_ball;
-
-    PyEntBuilder(const py::object& module_ref)
-        : c_player{module_ref.attr("PlayerEntity")}, c_ball{module_ref.attr("BallEntity")}
-    {}
-
-    py::object Build(const mon::Entity& e)
-    {
-        const mon::Vector& pos = e.is_player ? e.player.origin : e.ball.center;
-        py::tuple pos_tup = py::make_tuple(pos[0], pos[1], pos[2]);
-        if (e.is_player)
-            return c_player(pos_tup, py::arg("crouched") = e.player.crouched);
-        return c_ball(pos_tup, e.ball.radius);
-    }
-};
-
 static py::object ConvertResultToPython(const mon::TeleportChainParams& params, const mon::TeleportChainResult& result)
 {
-    auto my_mod = py::module_::import("monocle_portal");
+    auto my_mod = py::module_::import(MON_PACKAGE_NAME);
     auto c_color = my_mod.attr("Color");
     auto c_result = my_mod.attr("ChainResult");
 
-    PyEntBuilder entBuilder{my_mod};
+    auto& ent_builder = EntBuilder::Singleton();
 
     py::object p_ents;
     if (params.record_flags & mon::TCRF_RECORD_ENTITY) {
         py::tuple tup(result.ents.size());
         for (size_t i = 0; i < result.ents.size(); i++)
-            tup[i] = std::move(entBuilder.Build(result.ents[i]));
+            tup[i] = std::move(ent_builder.EntToPy(result.ents[i]));
         p_ents = std::move(tup);
     } else {
         p_ents = py::none();
@@ -133,7 +152,7 @@ static py::object ConvertResultToPython(const mon::TeleportChainParams& params, 
     return c_result(py::arg("max_teleports_exceeded") = result.max_tps_exceeded,
                     py::arg("total_teleports") = result.total_n_teleports,
                     py::arg("cumulative_teleports") = result.cum_teleports,
-                    py::arg("final_entity") = std::move(entBuilder.Build(result.ent)),
+                    py::arg("final_entity") = std::move(ent_builder.EntToPy(result.ent)),
                     py::arg("entities") = std::move(p_ents),
                     py::arg("teleport_directions") = std::move(p_tp_dirs));
 }
@@ -142,7 +161,7 @@ py::object GenerateChain(const py::object& portal_pair, const py::object& entity
 {
     auto [params, gv] = ConvertParamsToNative(options);
     mon::PortalPair pp = ConvertPortalPairToNative(portal_pair, gv);
-    params.ent = ConvertEntityToNative(entity);
+    params.ent = EntBuilder::Singleton().EntToNative(entity);
     params.pp = &pp;
 
     mon::TeleportChainResult result;

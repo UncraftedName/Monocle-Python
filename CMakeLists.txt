@@ -25,7 +25,7 @@ FetchContent_MakeAvailable(monocle)
 
 pybind11_add_module(_monocle_portal_cpp
 	bindings/chain_impl.cpp
-	bindings/package.cpp
+	bindings/module_register.cpp
 )
 
 target_link_libraries(_monocle_portal_cpp PRIVATE monocle_lib)
@@ -37,6 +37,5 @@ install(TARGETS _monocle_portal_cpp
 )
 
 # python -m pip install -e . -v
-# python -m pip install -e . -v -C"cmake.build-type=RelWithDebInfo"
-# python -m pip install -e . -v -C"cmake.build-type=Release"
+# python -m pip install -e . -v -C"cmake.build-type=Debug"
 # python -m idlelib

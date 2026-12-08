@@ -1,6 +1,6 @@
 #include "decls.hpp"
 
-namespace mon_bindings {
+namespace mpc {
 
 static mon::PortalPair ConvertPortalPairToNative(py::handle h, mon::GameVersion gv)
 {
@@ -151,4 +151,4 @@ py::object GenerateChain(const py::object& portal_pair, const py::object& entity
     return ConvertResultToPython(params, result);
 }
 
-} // namespace mon_bindings
+} // namespace mpc

@@ -8,7 +8,7 @@
 
 namespace py = pybind11;
 
-namespace mon_bindings {
+namespace mpc {
 
 #define MON_PACKAGE_NAME "monocle_portal"
 
@@ -32,4 +32,4 @@ T GetPrimType(py::handle h, std::string_view name)
     throw py::type_error(std::format("Unexpected type for '{}'", name));
 }
 
-} // namespace mon_bindings
+} // namespace mpc

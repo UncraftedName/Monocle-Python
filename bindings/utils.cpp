@@ -2,7 +2,7 @@
 
 #include <format>
 
-namespace mon_bindings {
+namespace mpc {
 
 // missing attributes produce attribute error
 // bad types give type error
@@ -33,4 +33,4 @@ mon::Vector GetVec3(py::handle h, std::string_view name)
     return ret;
 }
 
-} // namespace mon_bindings
+} // namespace mpc

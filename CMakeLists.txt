@@ -18,6 +18,7 @@ FetchContent_Declare(
 	monocle
 	GIT_REPOSITORY https://github.com/UncraftedName/Monocle
 	GIT_TAG        9eccd787f6b3bab2b1959f1829674e6718784c63
+	EXCLUDE_FROM_ALL
 )
 
 FetchContent_MakeAvailable(monocle)
@@ -36,5 +37,7 @@ install(TARGETS _monocle_portal
     RUNTIME DESTINATION monocle_portal
 )
 
-# python -m pip install -e . -Ccmake.build-type=RelWithDebInfo
-# python -m pip install -e . -Ccmake.build-type=Release
+# python -m pip install -e . -v
+# python -m pip install -e . -v -C"cmake.build-type=RelWithDebInfo"
+# python -m pip install -e . -v -C"cmake.build-type=Release"
+# python -m idlelib

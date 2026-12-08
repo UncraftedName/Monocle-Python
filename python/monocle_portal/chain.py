@@ -14,55 +14,55 @@ class Entity:
     origin: float_array_like
     center: float_array_like
     is_player: bool
-    is_player_crouched: bool | None
+    player_crouched: bool | None
     radius: float_like | None
 
     @classmethod
-    def from_player_origin(cls, origin: float_array_like, player_crouched: bool) -> typing.Self:
+    def create_from_player_origin(cls, origin: float_array_like, *, crouched: bool) -> typing.Self:
         return Entity(
             origin=origin,
             center=None,
             is_player=True,
-            is_player_crouched=player_crouched,
+            player_crouched=crouched,
             radius=None,
         )
 
     @classmethod
-    def from_player_center(cls, center: float_array_like, player_crouched: bool) -> typing.Self:
+    def create_from_player_center(cls, center: float_array_like, *, crouched: bool) -> typing.Self:
         return Entity(
             origin=None,
             center=center,
             is_player=True,
-            is_player_crouched=player_crouched,
+            player_crouched=crouched,
             radius=None,
         )
 
     @classmethod
-    def ball(cls, center: float_array_like, radius: float_like) -> typing.Self:
+    def create_ball(cls, center: float_array_like, radius: float_like) -> typing.Self:
         return Entity(
             origin=None,
             center=center,
             is_player=False,
-            is_player_crouched=None,
+            player_crouched=None,
             radius=radius,
         )
 
 
 class RecordFlag(enum.IntFlag):
-    ENTITY = enum.auto()
+    ENTITY = 1 << 0
     # PlaneDiffs = enum.auto() TODO
-    TELEPORT_DIRECTIONS = enum.auto()
+    TELEPORT_DIRECTIONS = 1 << 2
     # TODO: graphviz
 
 
 class Color(enum.IntEnum):
-    BLUE = enum.auto()
-    ORANGE = enum.auto()
+    BLUE = 1
+    ORANGE = 2
 
 
 class GameVersion(enum.IntEnum):
-    V_5135 = enum.auto()
-    V_9862575 = enum.auto()
+    V_5135 = 5135
+    V_9862575 = 9862575
 
 
 @dataclass
@@ -86,7 +86,7 @@ class Portal:
 class PortalPair:
     blue: Portal
     orange: Portal
-    last_placed_portal: Color
+    last_placed: Color
 
 
 @dataclass(frozen=True)
@@ -97,7 +97,7 @@ class ChainResult:
     final_entity: Entity
     entities: tuple[Entity, ...] | None
     # TODO plane diffs
-    teleport_directions = tuple[Color, ...] | None
+    teleport_directions: tuple[Color, ...] | None
 
 
 def generate_chain(
@@ -107,4 +107,12 @@ def generate_chain(
 ) -> ChainResult:
     if options is None:
         options = ChainOptions()
+        # set default first portal
+        ent_pos = numpy.asarray(entity.center if entity.center is not None else entity.origin)[:3]
+        blue_pos = numpy.asarray(portal_pair.blue.pos)[:3]
+        orange_pos = numpy.asarray(portal_pair.orange.pos)[:3]
+        if numpy.linalg.norm(ent_pos - blue_pos) < numpy.linalg.norm(ent_pos - orange_pos):
+            options.entry_portal = Color.BLUE
+        else:
+            options.entry_portal = Color.ORANGE
     return _monocle_portal._generate_chain_impl(portal_pair, entity, options)

@@ -1,4 +1,3 @@
-from ._monocle_portal import add
 from .chain import (
     Entity,
     Portal,
@@ -12,7 +11,6 @@ from .chain import (
 )
 
 __all__ = [
-    "add",
     "generate_chain",
     "Entity",
     "Portal",

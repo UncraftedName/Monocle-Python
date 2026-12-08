@@ -10,3 +10,4 @@ dependencies = ["numpy"]
 
 [tool.scikit-build]
 wheel.packages = ["python/monocle_portal"]
+build-dir = "build_wheel/{wheel_tag}"

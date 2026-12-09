@@ -5,11 +5,13 @@ from dataclasses import dataclass
 import operator
 
 
+# parse an entity from a setpos cmd
 def test_parse_from_setpos():
     ent = mon.PlayerEntity.from_str("setpos 558.562500 246.375000 12.656250;", crouched=False)
     assert np.array_equal(np.float32(ent.origin), np.float32((558.562500, 246.375000, 12.656250)))
 
 
+# test basic VAG and return result types/values
 def test_vag_unpack_result():
     blue = mon.Portal(
         pos=(255.96875, -161.01294, 54.031242),
@@ -38,6 +40,7 @@ def test_vag_unpack_result():
     assert list(res.teleport_directions) == [mon.Color.ORANGE, mon.Color.BLUE, mon.Color.BLUE]
 
 
+# test game version
 @pytest.mark.parametrize(
     "gv, expected_cum_tps",
     [
@@ -93,6 +96,7 @@ def test_5_teleport_chain(sample_gen_params):
     print(sample_gen_params.pp.new_location_cmd())
 
 
+# all of these should throw TypeError from C++
 @pytest.mark.parametrize(
     "setter",
     [
@@ -120,12 +124,17 @@ def test_raises_type_err(sample_gen_params, setter):
         mon.generate_chain(sample_gen_params.pp, sample_gen_params.ent, sample_gen_params.opts)
 
 
+# all of these should throw ValueError from C++
 @pytest.mark.parametrize(
     "setter",
     [
         pytest.param(lambda p: setattr(p.opts, "entry_portal", 0), id="bad entry portal"),
         pytest.param(lambda p: setattr(p.pp, "last_placed", 3), id="bad last placed portal"),
         pytest.param(lambda p: setattr(p.opts, "game_version", 1), id="bad game version"),
+        pytest.param(
+            lambda p: setattr(p, "ent", mon.BallEntity((1, 2, 3), 0.01)),
+            id="ball too small",
+        ),
     ]
 )
 def test_raises_value_err(sample_gen_params, setter):
@@ -134,6 +143,7 @@ def test_raises_value_err(sample_gen_params, setter):
         mon.generate_chain(sample_gen_params.pp, sample_gen_params.ent, sample_gen_params.opts)
 
 
+# we should accept any array-like crap (gross)
 @pytest.mark.parametrize(
     "pos_type",
     [

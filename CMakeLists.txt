@@ -17,7 +17,7 @@ find_package(pybind11 CONFIG REQUIRED)
 FetchContent_Declare(
 	monocle
 	GIT_REPOSITORY https://github.com/UncraftedName/Monocle
-	GIT_TAG        9eccd787f6b3bab2b1959f1829674e6718784c63
+	GIT_TAG        6f3ebb0bb43779836b93b00dae117c48a608e836
 	EXCLUDE_FROM_ALL
 )
 

@@ -16,6 +16,9 @@ namespace py = pybind11;
 #define MON_PY_ENT_PLAYER_CLASS "PlayerEntity"
 #define MON_PY_ENT_BALL_CLASS "BallEntity"
 
+#define MON_BLUE_PORTAL 1
+#define MON_ORANGE_PORTAL 2
+
 namespace mpc {
 
 py::object GenerateChain(const py::object& portal_pair,

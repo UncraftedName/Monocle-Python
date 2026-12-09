@@ -1,0 +1,153 @@
+import monocle_portal as mon
+import pytest
+import numpy as np
+from dataclasses import dataclass
+import operator
+
+
+def test_parse_from_setpos():
+    ent = mon.PlayerEntity.from_str("setpos 558.562500 246.375000 12.656250;", crouched=False)
+    assert np.array_equal(np.float32(ent.origin), np.float32((558.562500, 246.375000, 12.656250)))
+
+
+def test_vag_unpack_result():
+    blue = mon.Portal(
+        pos=(255.96875, -161.01294, 54.031242),
+        ang=(-0., 180., 0.),
+    )
+    orange = mon.Portal(
+        pos=(-127.96875, -191.24300, 182.03125),
+        ang=(0., 0., 0.),
+    )
+    pp = mon.PortalPair(blue, orange, last_placed=mon.Color.BLUE)
+    ent = mon.PlayerEntity.from_center((-127.96876, -191.24300, 182.03125), crouched=True)
+    res = mon.generate_chain(pp, ent)
+
+    target_vag_pos = np.float32((-511.906281, -221.473022, 310.031250))
+
+    assert res.max_teleports_exceeded == False
+    assert res.cumulative_teleports == -1
+    assert res.total_teleports == 3
+
+    assert isinstance(res.final_entity, mon.PlayerEntity)
+    assert res.final_entity.crouched == True
+    assert np.linalg.norm(np.float32(res.final_entity.get_center()) - target_vag_pos) < 0.5
+
+    assert len(res.entities) == 4
+    assert res.entities[-1] == res.final_entity
+    assert list(res.teleport_directions) == [mon.Color.ORANGE, mon.Color.BLUE, mon.Color.BLUE]
+
+
+@pytest.mark.parametrize(
+    "gv, expected_cum_tps",
+    [
+        pytest.param(mon.GameVersion.V_5135, 1, id="unpack (should fail)"),
+        pytest.param(mon.GameVersion.V_9862575, -1, id="steampipe (should work)"),
+    ],
+)
+def test_vag_steampipe(gv, expected_cum_tps):
+    blue = mon.Portal(
+        pos=(103.167419, 330.650452, 255.96875),
+        ang=(90., 28.7593117, 0.),
+    )
+    orange = mon.Portal(
+        pos=(-448., 0.03125, 25.9501991),
+        ang=(0., 90., 0.),
+    )
+    pp = mon.PortalPair(blue, orange, last_placed=mon.Color.ORANGE)
+    ent = mon.PlayerEntity((112.3395, 341.753265, 237.968765), crouched=True)
+    opts = mon.ChainOptions()
+    opts.game_version = gv
+
+    res = mon.generate_chain(pp, ent, opts)
+
+    assert res.cumulative_teleports == expected_cum_tps
+
+
+@dataclass
+class SampleGenParams:
+    pp: mon.PortalPair
+    ent: mon.PlayerEntity
+    opts: mon.ChainOptions
+
+
+# setup generate_chain parameters for a working special VAG
+@pytest.fixture
+def sample_gen_params() -> SampleGenParams:
+    blue = mon.Portal(pos=(255.96875, -223.96875, 54.031242), ang=(-0., 180., 0.))
+    orange = mon.Portal(pos=(-127.96875, -191.24300, 182.03125), ang=(0., 0., 0.))
+    ent = mon.PlayerEntity.from_center((-127.96876, -191.24300, 182.03125), crouched=True)
+    ent.origin = list(ent.origin)  # convert to list so we can modify elements
+    return SampleGenParams(
+        pp=mon.PortalPair(blue, orange, last_placed=mon.Color.BLUE),
+        ent=ent,
+        opts=mon.ChainOptions(entry_portal=mon.Color.ORANGE),
+    )
+
+
+# test that the fixture actually works
+def test_5_teleport_chain(sample_gen_params):
+    res = mon.generate_chain(sample_gen_params.pp, sample_gen_params.ent, sample_gen_params.opts)
+    assert res.total_teleports == 5
+    assert res.cumulative_teleports == 1
+    print(sample_gen_params.pp.new_location_cmd())
+
+
+@pytest.mark.parametrize(
+    "setter",
+    [
+        pytest.param(lambda p: setattr(p, "pp", None), id="int portal pair"),
+        pytest.param(lambda p: setattr(p.pp, "orange", None), id="null orange portal"),
+        pytest.param(lambda p: setattr(p.pp.blue, "pos", None), id="null blue pos"),
+        pytest.param(lambda p: setattr(p.pp.orange, "ang", None), id="null orange ang"),
+        pytest.param(lambda p: setattr(p, "ent", True), id="bool ent"),
+        pytest.param(lambda p: setattr(p.ent, "origin", True), id="bool ent pos"),
+        pytest.param(lambda p: operator.setitem(
+            p.ent.origin, 1, "fart"), id="string ent pos element"
+        ),
+        pytest.param(lambda p: setattr(p.opts, "record_flags", 1.2), id="float record flags"),
+        pytest.param(lambda p: setattr(
+            p.opts, "max_teleports", 2**100), id="max_teleports too big to fit in int"
+        ),
+        pytest.param(lambda p: setattr(
+            p.opts, "project_to_first_portal", "goog"), id="string project"
+        ),
+    ]
+)
+def test_raises_type_err(sample_gen_params, setter):
+    setter(sample_gen_params)
+    with pytest.raises(TypeError):
+        mon.generate_chain(sample_gen_params.pp, sample_gen_params.ent, sample_gen_params.opts)
+
+
+@pytest.mark.parametrize(
+    "setter",
+    [
+        pytest.param(lambda p: setattr(p.opts, "entry_portal", 0), id="bad entry portal"),
+        pytest.param(lambda p: setattr(p.pp, "last_placed", 3), id="bad last placed portal"),
+        pytest.param(lambda p: setattr(p.opts, "game_version", 1), id="bad game version"),
+    ]
+)
+def test_raises_value_err(sample_gen_params, setter):
+    setter(sample_gen_params)
+    with pytest.raises(ValueError):
+        mon.generate_chain(sample_gen_params.pp, sample_gen_params.ent, sample_gen_params.opts)
+
+
+@pytest.mark.parametrize(
+    "pos_type",
+    [
+        pytest.param(list, id='list'),
+        pytest.param(tuple, id='tuple'),
+        pytest.param(np.float32, id='np.array[float32]'),
+        pytest.param(np.float64, id='np.array[float64]'),
+    ]
+)
+def test_pos_types(sample_gen_params, pos_type: type):
+    sample_gen_params.pp.blue.pos = pos_type(sample_gen_params.pp.blue.pos)
+    sample_gen_params.pp.orange.pos = pos_type(sample_gen_params.pp.orange.pos)
+    sample_gen_params.ent.origin = pos_type(sample_gen_params.ent.origin)
+
+
+if __name__ == "__main__":
+    pytest.main([__file__, "-v"])

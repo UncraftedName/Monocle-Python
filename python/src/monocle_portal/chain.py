@@ -81,7 +81,7 @@ class GameVersion(enum.IntEnum):
 class ChainOptions:
     game_version: GameVersion = GameVersion.V_5135
     project_to_first_portal: bool = False
-    entry_portal: Color = Color.BLUE
+    entry_portal: Color | None = None
     entity_owned_by_entry_portal: bool = True
     map_origin_empty: bool = False
     record_flags: RecordFlag = RecordFlag.ENTITY | RecordFlag.TELEPORT_DIRECTIONS
@@ -147,12 +147,14 @@ def generate_chain(
     """
     if options is None:
         options = ChainOptions()
-        # set default first portal
+    # figure out entry portal if one wasn't given - as weird as it is this is why the entry_portal is a separate param
+    entry_portal = options.entry_portal
+    if entry_portal is None:
         ent_pos = entity.get_center()
         blue_pos = numpy.asarray(portal_pair.blue.pos)[:3]
         orange_pos = numpy.asarray(portal_pair.orange.pos)[:3]
         if numpy.linalg.norm(ent_pos - blue_pos) < numpy.linalg.norm(ent_pos - orange_pos):
-            options.entry_portal = Color.BLUE
+            entry_portal = Color.BLUE
         else:
-            options.entry_portal = Color.ORANGE
-    return _monocle_portal_cpp._generate_chain_impl(portal_pair, entity, options)
+            entry_portal = Color.ORANGE
+    return _monocle_portal_cpp._generate_chain_impl(portal_pair, entity, entry_portal, options)

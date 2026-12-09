@@ -66,7 +66,7 @@ static mon::PortalPair ConvertPortalPairToNative(py::handle h, mon::GameVersion 
     else if (last_placed == 2)
         order = mon::PlacementOrder::BLUE_OPEN_ORANGE_NEW_LOCATION;
     else
-        throw py::type_error("unexpected value for " MON_PARAM_NAME_CHAIN_PAIR ".last_placed");
+        throw py::value_error("unexpected value for " MON_PARAM_NAME_CHAIN_PAIR ".last_placed");
 
     const auto blue = h.attr("blue");
     const auto orange = h.attr("orange");
@@ -101,14 +101,6 @@ static std::pair<mon::TeleportChainParams, mon::GameVersion> ConvertParamsToNati
     params.record_flags = GetPrimType<uint32_t>(h.attr("record_flags"), MON_PARAM_NAME_CHAIN_OPTS ".record_flags");
     params.n_max_teleports = GetPrimType<size_t>(h.attr("max_teleports"), MON_PARAM_NAME_CHAIN_OPTS ".max_teleports");
 
-    int entry_color = GetPrimType<int>(h.attr("entry_portal"), MON_PARAM_NAME_CHAIN_OPTS ".entry_portal");
-    if (entry_color == 1)
-        params.first_tp_from_blue = true;
-    else if (entry_color == 2)
-        params.first_tp_from_blue = false;
-    else
-        throw py::value_error("unexpected value for " MON_PARAM_NAME_CHAIN_OPTS ".entry_portal");
-
     mon::GameVersion gv;
     int gv_val = GetPrimType<int>(h.attr("game_version"), MON_PARAM_NAME_CHAIN_OPTS ".game_version");
     if (gv_val == 5135)
@@ -119,6 +111,17 @@ static std::pair<mon::TeleportChainParams, mon::GameVersion> ConvertParamsToNati
         throw py::value_error("unexpected value for " MON_PARAM_NAME_CHAIN_OPTS ".game_version");
 
     return {params, gv};
+}
+
+static bool GetEntryPortalFromParam(py::handle h)
+{
+    int entry_color = GetPrimType<int>(h, MON_PARAM_NAME_CHAIN_ENTRY_PORTAL);
+    if (entry_color == 1)
+        return true;
+    else if (entry_color == 2)
+        return false;
+    else
+        throw py::value_error("unexpected value for " MON_PARAM_NAME_CHAIN_ENTRY_PORTAL);
 }
 
 static py::object ConvertResultToPython(const mon::TeleportChainParams& params, const mon::TeleportChainResult& result)
@@ -157,9 +160,13 @@ static py::object ConvertResultToPython(const mon::TeleportChainParams& params, 
                     py::arg("teleport_directions") = std::move(p_tp_dirs));
 }
 
-py::object GenerateChain(const py::object& portal_pair, const py::object& entity, const py::object& options)
+py::object GenerateChain(const py::object& portal_pair,
+                         const py::object& entity,
+                         const py::object& entry_portal,
+                         const py::object& options)
 {
     auto [params, gv] = ConvertParamsToNative(options);
+    params.first_tp_from_blue = GetEntryPortalFromParam(entry_portal);
     mon::PortalPair pp = ConvertPortalPairToNative(portal_pair, gv);
     params.ent = EntBuilder::Singleton().EntToNative(entity);
     params.pp = &pp;

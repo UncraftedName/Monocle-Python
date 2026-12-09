@@ -8,6 +8,9 @@ version = "1.1.0"
 requires-python = ">=3.12"
 dependencies = ["numpy"]
 
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
 [tool.scikit-build]
-wheel.packages = ["python/monocle_portal"]
+wheel.packages = ["python/src/monocle_portal"]
 build-dir = "build_wheel/{wheel_tag}"

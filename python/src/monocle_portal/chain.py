@@ -23,6 +23,10 @@ class Entity(abc.ABC):
     def get_center(self) -> numpy.ndarray[numpy.float32]:
         pass
 
+    @abc.abstractmethod
+    def __eq__(self, o):
+        pass
+
 
 @dataclass
 class PlayerEntity(Entity):
@@ -50,6 +54,11 @@ class PlayerEntity(Entity):
         height = PLAYER_CROUCH_HEIGHT if self.crouched else PLAYER_STAND_HEIGHT
         return numpy.float32((self.origin[0], self.origin[1], self.origin[2] + height * 0.5))
 
+    def __eq__(self, o):
+        if not isinstance(o, PlayerEntity):
+            return False
+        return self.crouched == o.crouched and numpy.array_equal(numpy.float32(self.origin), numpy.float32(o.origin))
+
 
 @dataclass
 class BallEntity(Entity):
@@ -58,6 +67,11 @@ class BallEntity(Entity):
 
     def get_center(self):
         return numpy.float32(self.center)
+
+    def __eq__(self, o):
+        if not isinstance(o, BallEntity):
+            return False
+        return numpy.float32(self.radius) == numpy.float32(o.radius) and numpy.array_equal(numpy.float32(self.origin), numpy.float32(o.origin))
 
 
 class RecordFlag(enum.IntFlag):

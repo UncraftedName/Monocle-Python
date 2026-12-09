@@ -32,6 +32,9 @@ def test_vag_unpack_result():
     assert isinstance(res.final_entity, mon.PlayerEntity)
     assert res.final_entity.crouched == True
     assert np.linalg.norm(np.float32(res.final_entity.get_center()) - target_vag_pos) < 0.5
+    # cpp should always return positions as numpy arrays
+    assert isinstance(res.final_entity.origin, np.ndarray)
+    assert res.final_entity.origin.dtype == np.float32
 
     assert len(res.entities) == 4
     assert res.entities[-1] == res.final_entity

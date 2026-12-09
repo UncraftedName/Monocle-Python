@@ -333,3 +333,25 @@ def generate_chain(
         else:
             entry_portal = Color.ORANGE
     return _monocle_portal_cpp._generate_chain_impl(portal_pair, entity, entry_portal, options)
+
+
+def angle_matrix(angles: float_array_like) -> numpy.typing.NDArray[numpy.float32]:
+    """Return the 3 local vectors from the angles.
+
+    This is provided only as a convenience method, and is not meant to
+    reproduce the game's values exactly.
+
+    Args:
+        angles (ArrayLike): The angles (pitch, yaw, roll) in degrees.
+
+    Returns:
+        The local forward, right, and up vectors as 3 rows in a numpy matrix.
+    """
+    r = numpy.radians(angles)
+    cp, cy, cr = numpy.cos(r)
+    sp, sy, sr = numpy.sin(r)
+    return numpy.float32((
+        (cp*cy, cp*sy, -sp),
+        (-sr*sp*cy + cr*sy, -sr*sp*sy - cr*cy, -sr*cp),
+        (cr*sp*cy + sr*sy, cr*sp*sy - sr*cy, cr*cp),
+    ))

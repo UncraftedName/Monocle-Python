@@ -28,10 +28,12 @@ from .chain import (
     PLAYER_STAND_HEIGHT,
     PLAYER_CROUCH_HEIGHT,
     generate_chain,
+    angle_matrix,
 )
 
 __all__ = [
     "generate_chain",
+    "angle_matrix",
     "Entity",
     "PlayerEntity",
     "BallEntity",

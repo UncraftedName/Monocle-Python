@@ -25,18 +25,17 @@ def test_vag_unpack_result():
     ent = mon.PlayerEntity.from_center((-127.96876, -191.24300, 182.03125), crouched=True)
     res = mon.generate_chain(pp, ent)
 
-    target_vag_pos = np.float32((-511.906281, -221.473022, 310.031250))
-
     assert res.max_teleports_exceeded == False
     assert res.cumulative_teleports == -1
     assert res.total_teleports == 3
 
     assert isinstance(res.final_entity, mon.PlayerEntity)
     assert res.final_entity.crouched == True
-    assert np.linalg.norm(np.float32(res.final_entity.get_center()) - target_vag_pos) < 0.5
     # cpp should always return positions as numpy arrays
     assert isinstance(res.final_entity.origin, np.ndarray)
     assert res.final_entity.origin.dtype == np.float32
+    assert res.final_entity.get_center() == pytest.approx(
+        (-511.906281, -221.473022, 310.031250), abs=1e-4)
 
     assert len(res.entities) == 4
     assert res.entities[-1] == res.final_entity
@@ -160,6 +159,14 @@ def test_pos_types(sample_gen_params, pos_type: type):
     sample_gen_params.pp.blue.pos = pos_type(sample_gen_params.pp.blue.pos)
     sample_gen_params.pp.orange.pos = pos_type(sample_gen_params.pp.orange.pos)
     sample_gen_params.ent.origin = pos_type(sample_gen_params.ent.origin)
+
+
+def test_angle_matrix():
+    f, r, u = mon.angle_matrix((40, 50, 60))
+
+    assert f == pytest.approx((0.492403895, 0.586824059, -0.642787576), abs=1e-4)
+    assert r == pytest.approx((0.0252013206, -0.747828066, -0.663414001), abs=1e-4)
+    assert u == pytest.approx((0.870001912, -0.310468525, 0.383022189), abs=1e-4)
 
 
 if __name__ == "__main__":

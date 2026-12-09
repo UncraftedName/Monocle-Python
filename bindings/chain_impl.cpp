@@ -1,6 +1,8 @@
 #include "config.hpp"
 #include "utils.hpp"
 
+#include <pybind11/numpy.h>
+
 namespace mpc {
 
 class EntBuilder {
@@ -48,10 +50,10 @@ public:
     py::object EntToPy(const mon::Entity& e)
     {
         const mon::Vector& pos = e.is_player ? e.player.origin : e.ball.center;
-        py::tuple pos_tup = py::make_tuple(pos[0], pos[1], pos[2]);
+        py::array_t<float> npa(3, (const float*)&pos);
         if (e.is_player)
-            return c_player(pos_tup, py::arg("crouched") = e.player.crouched);
-        return c_ball(pos_tup, e.ball.radius);
+            return c_player(npa, py::arg("crouched") = e.player.crouched);
+        return c_ball(npa, e.ball.radius);
     }
 };
 

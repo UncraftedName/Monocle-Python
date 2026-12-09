@@ -6,18 +6,18 @@
 
 namespace py = pybind11;
 
-#define MON_PACKAGE_NAME "monocle_portal"
+#define MPC_MODULE_NAME "monocle_portal"
 
-#define MON_PARAM_NAME_CHAIN_PAIR "portal_pair"
-#define MON_PARAM_NAME_CHAIN_ENT "entity"
-#define MON_PARAM_NAME_CHAIN_ENTRY_PORTAL "entry_portal"
-#define MON_PARAM_NAME_CHAIN_OPTS "options"
+#define MPC_PARAM_NAME_PORTAL_PAIR "portal_pair"
+#define MPC_PARAM_NAME_ENT "entity"
+#define MPC_PARAM_NAME_ENTRY_PORTAL "entry_portal"
+#define MPC_PARAM_NAME_OPTS "options"
 
-#define MON_PY_ENT_PLAYER_CLASS "PlayerEntity"
-#define MON_PY_ENT_BALL_CLASS "BallEntity"
+#define MPC_PY_ENT_PLAYER_CLASS "PlayerEntity"
+#define MPC_PY_ENT_BALL_CLASS "BallEntity"
 
-#define MON_BLUE_PORTAL 1
-#define MON_ORANGE_PORTAL 2
+#define MPC_BLUE_PORTAL 1
+#define MPC__ORANGE_PORTAL 2
 
 namespace mpc {
 

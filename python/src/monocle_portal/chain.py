@@ -5,12 +5,12 @@ import re
 import typing
 from dataclasses import dataclass
 
-import numpy
+import numpy as np
 
 from . import _monocle_portal_cpp
 
-type float_array_like = collections.abc.Sequence[float] | numpy.typing.ArrayLike
-type float_like = float | numpy.float32
+type float_array_like = collections.abc.Sequence[float] | np.typing.ArrayLike
+type float_like = float | np.float32
 
 FLOAT_PATTERN = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
 FLOAT_PATTERN3 = fr"^.*?({FLOAT_PATTERN})[^\d.eE+-]+?({FLOAT_PATTERN})[^\d.eE+-]+?({FLOAT_PATTERN}).*$"
@@ -26,7 +26,7 @@ PLAYER_CROUCH_HEIGHT = 36
 class Entity(abc.ABC):
     """Represents a player or a ball."""
     @abc.abstractmethod
-    def get_center(self) -> numpy.typing.NDArray[numpy.float32]:
+    def get_center(self) -> np.typing.NDArray[np.float32]:
         pass
 
     @abc.abstractmethod
@@ -65,28 +65,28 @@ class PlayerEntity(Entity):
         m = FLOAT_RE3.match(s)
         if m is None:
             raise ValueError(f"Failed to extract floats from \"{s}\"")
-        arr = numpy.float32((m.group(1), m.group(2), m.group(3)))
+        arr = np.float32((m.group(1), m.group(2), m.group(3)))
         return cls(arr, crouched)
 
     @classmethod
     def from_center(cls, center: float_array_like, /, *, crouched: bool) -> typing.Self:
         """Create a player from their center position by subtracting the player height."""
         height = PLAYER_CROUCH_HEIGHT if crouched else PLAYER_STAND_HEIGHT
-        arr = numpy.float32((center[0], center[1], center[2] - height * 0.5))
+        arr = np.float32((center[0], center[1], center[2] - height * 0.5))
         return cls(arr, crouched)
 
     def get_setpos_cmd(self) -> str:
         """Returns a setpos command that can be used to teleport to this player origin."""
         return f"setpos {self.origin[0]:.9g} {self.origin[1]:.9g} {self.origin[2]:.9g}"
 
-    def get_center(self) -> numpy.typing.NDArray[numpy.float32]:
+    def get_center(self) -> np.typing.NDArray[np.float32]:
         height = PLAYER_CROUCH_HEIGHT if self.crouched else PLAYER_STAND_HEIGHT
-        return numpy.float32((self.origin[0], self.origin[1], self.origin[2] + height * 0.5))
+        return np.float32((self.origin[0], self.origin[1], self.origin[2] + height * 0.5))
 
     def __eq__(self, o):
         if not isinstance(o, PlayerEntity):
             return False
-        return self.crouched == o.crouched and numpy.array_equal(numpy.float32(self.origin), numpy.float32(o.origin))
+        return self.crouched == o.crouched and np.array_equal(np.float32(self.origin), np.float32(o.origin))
 
 
 @dataclass
@@ -107,13 +107,13 @@ class BallEntity(Entity):
     center: float_array_like
     radius: float_like
 
-    def get_center(self) -> numpy.typing.NDArray[numpy.float32]:
-        return numpy.float32(self.center)
+    def get_center(self) -> np.typing.NDArray[np.float32]:
+        return np.float32(self.center)
 
     def __eq__(self, o):
         if not isinstance(o, BallEntity):
             return False
-        return numpy.float32(self.radius) == numpy.float32(o.radius) and numpy.array_equal(numpy.float32(self.origin), numpy.float32(o.origin))
+        return np.float32(self.radius) == np.float32(o.radius) and np.array_equal(np.float32(self.origin), np.float32(o.origin))
 
 
 class RecordFlag(enum.IntFlag):
@@ -308,6 +308,12 @@ def generate_chain(
     of teleports), provides the final entity position, and possibly other more
     detailed information about the "teleport chain".
 
+    This function is meant to simulate portal teleport code *exactly* down to
+    floating-point precision. All float-like arrays accept any float sequence
+    but are eventually convert to float32 to copy game code. All returned
+    positions are also returned as numpy float32 arrays. For this reason, it is
+    recommended to pass in all positions & angles as float32 arrays.
+
     Args:
         - portal_pair: The two linked portals doing the teleports.
         - entity: The entity being teleported.
@@ -326,16 +332,16 @@ def generate_chain(
     entry_portal = options.entry_portal
     if entry_portal is None:
         ent_pos = entity.get_center()
-        blue_pos = numpy.asarray(portal_pair.blue.pos)[:3]
-        orange_pos = numpy.asarray(portal_pair.orange.pos)[:3]
-        if numpy.linalg.norm(ent_pos - blue_pos) < numpy.linalg.norm(ent_pos - orange_pos):
+        blue_pos = np.asarray(portal_pair.blue.pos)[:3]
+        orange_pos = np.asarray(portal_pair.orange.pos)[:3]
+        if np.linalg.norm(ent_pos - blue_pos) < np.linalg.norm(ent_pos - orange_pos):
             entry_portal = Color.BLUE
         else:
             entry_portal = Color.ORANGE
     return _monocle_portal_cpp._generate_chain_impl(portal_pair, entity, entry_portal, options)
 
 
-def angle_matrix(angles: float_array_like) -> numpy.typing.NDArray[numpy.float32]:
+def angle_matrix(angles: float_array_like) -> np.typing.NDArray[np.float32]:
     """Return the 3 local vectors from the angles.
 
     This is provided only as a convenience method, and is not meant to
@@ -345,12 +351,12 @@ def angle_matrix(angles: float_array_like) -> numpy.typing.NDArray[numpy.float32
         angles (ArrayLike): The angles (pitch, yaw, roll) in degrees.
 
     Returns:
-        The local forward, right, and up vectors as 3 rows in a numpy matrix.
+        The local forward, right, and up vectors as 3 rows in a np matrix.
     """
-    r = numpy.radians(angles)
-    cp, cy, cr = numpy.cos(r)
-    sp, sy, sr = numpy.sin(r)
-    return numpy.float32((
+    r = np.radians(angles)
+    cp, cy, cr = np.cos(r)
+    sp, sy, sr = np.sin(r)
+    return np.float32((
         (cp*cy, cp*sy, -sp),
         (-sr*sp*cy + cr*sy, -sr*sp*sy - cr*cy, -sr*cp),
         (cr*sp*cy + sr*sy, cr*sp*sy - sr*cy, cr*cp),

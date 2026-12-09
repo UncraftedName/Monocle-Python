@@ -17,9 +17,9 @@ class EntBuilder {
 
     EntBuilder()
     {
-        auto my_mod = py::module_::import(MON_PACKAGE_NAME);
-        c_player = my_mod.attr(MON_PY_ENT_PLAYER_CLASS);
-        c_ball = my_mod.attr(MON_PY_ENT_BALL_CLASS);
+        auto my_mod = py::module_::import(MPC_MODULE_NAME);
+        c_player = my_mod.attr(MPC_PY_ENT_PLAYER_CLASS);
+        c_ball = my_mod.attr(MPC_PY_ENT_BALL_CLASS);
         // release handles to python classes on unload
         mpc::RegisterShutdown([] { inst.reset(); });
     }
@@ -36,17 +36,16 @@ public:
     {
         if (py::isinstance(h, c_player)) {
             return mon::Entity::CreatePlayerFromOrigin(
-                GetVec3(h.attr("origin"), MON_PY_ENT_PLAYER_CLASS ".origin"),
-                GetPrimType<bool>(h.attr("crouched"), MON_PY_ENT_PLAYER_CLASS ".crouched"));
+                GetVec3(h.attr("origin"), MPC_PY_ENT_PLAYER_CLASS ".origin"),
+                GetPrimType<bool>(h.attr("crouched"), MPC_PY_ENT_PLAYER_CLASS ".crouched"));
         } else if (py::isinstance(h, c_ball)) {
-            float radius = GetPrimType<float>(h.attr("radius"), MON_PY_ENT_BALL_CLASS ".radius");
+            float radius = GetPrimType<float>(h.attr("radius"), MPC_PY_ENT_BALL_CLASS ".radius");
             if (radius < 1.f) // same assert used in ShouldTeleport to account for portal hole dimensions
-                throw py::value_error(MON_PY_ENT_BALL_CLASS ".radius must be at least 1");
-            return mon::Entity::CreateBall(GetVec3(h.attr("center"), MON_PY_ENT_BALL_CLASS ".center"),
-                                           radius);
+                throw py::value_error(MPC_PY_ENT_BALL_CLASS ".radius must be at least 1");
+            return mon::Entity::CreateBall(GetVec3(h.attr("center"), MPC_PY_ENT_BALL_CLASS ".center"), radius);
         } else {
-            throw py::type_error("'" MON_PARAM_NAME_CHAIN_ENT "' is not an instance of " MON_PY_ENT_PLAYER_CLASS
-                                 " or " MON_PY_ENT_BALL_CLASS);
+            throw py::type_error("'" MPC_PARAM_NAME_ENT "' is not an instance of " MPC_PY_ENT_PLAYER_CLASS
+                                 " or " MPC_PY_ENT_BALL_CLASS);
         }
     }
 
@@ -62,25 +61,25 @@ public:
 
 static mon::PortalPair ConvertPortalPairToNative(py::handle h, mon::GameVersion gv)
 {
-    RequireNonNull(h, MON_PARAM_NAME_CHAIN_PAIR);
+    RequireNonNull(h, MPC_PARAM_NAME_PORTAL_PAIR);
 
-    int last_placed = GetPrimType<int>(h.attr("last_placed"), MON_PARAM_NAME_CHAIN_PAIR ".last_placed");
+    int last_placed = GetPrimType<int>(h.attr("last_placed"), MPC_PARAM_NAME_PORTAL_PAIR ".last_placed");
     mon::PlacementOrder order;
-    if (last_placed == MON_BLUE_PORTAL)
+    if (last_placed == MPC_BLUE_PORTAL)
         order = mon::PlacementOrder::ORANGE_OPEN_BLUE_NEW_LOCATION;
-    else if (last_placed == MON_ORANGE_PORTAL)
+    else if (last_placed == MPC__ORANGE_PORTAL)
         order = mon::PlacementOrder::BLUE_OPEN_ORANGE_NEW_LOCATION;
     else
-        throw py::value_error("unexpected value for " MON_PARAM_NAME_CHAIN_PAIR ".last_placed");
+        throw py::value_error("unexpected value for " MPC_PARAM_NAME_PORTAL_PAIR ".last_placed");
 
     const auto blue = h.attr("blue");
     const auto orange = h.attr("orange");
-    RequireNonNull(blue, MON_PARAM_NAME_CHAIN_PAIR ".blue");
-    RequireNonNull(orange, MON_PARAM_NAME_CHAIN_PAIR ".orange");
-    mon::Vector blue_pos = GetVec3(blue.attr("pos"), MON_PARAM_NAME_CHAIN_PAIR ".blue.pos");
-    mon::Vector blue_ang = GetVec3(blue.attr("ang"), MON_PARAM_NAME_CHAIN_PAIR ".blue.ang");
-    mon::Vector orange_pos = GetVec3(orange.attr("pos"), MON_PARAM_NAME_CHAIN_PAIR ".orange.pos");
-    mon::Vector orange_ang = GetVec3(orange.attr("ang"), MON_PARAM_NAME_CHAIN_PAIR ".orange.ang");
+    RequireNonNull(blue, MPC_PARAM_NAME_PORTAL_PAIR ".blue");
+    RequireNonNull(orange, MPC_PARAM_NAME_PORTAL_PAIR ".orange");
+    mon::Vector blue_pos = GetVec3(blue.attr("pos"), MPC_PARAM_NAME_PORTAL_PAIR ".blue.pos");
+    mon::Vector blue_ang = GetVec3(blue.attr("ang"), MPC_PARAM_NAME_PORTAL_PAIR ".blue.ang");
+    mon::Vector orange_pos = GetVec3(orange.attr("pos"), MPC_PARAM_NAME_PORTAL_PAIR ".orange.pos");
+    mon::Vector orange_ang = GetVec3(orange.attr("ang"), MPC_PARAM_NAME_PORTAL_PAIR ".orange.ang");
 
     return mon::PortalPair{
         blue_pos,
@@ -94,44 +93,43 @@ static mon::PortalPair ConvertPortalPairToNative(py::handle h, mon::GameVersion 
 
 static std::pair<mon::TeleportChainParams, mon::GameVersion> ConvertParamsToNative(py::handle h)
 {
-    RequireNonNull(h, MON_PARAM_NAME_CHAIN_OPTS);
+    RequireNonNull(h, MPC_PARAM_NAME_OPTS);
     mon::TeleportChainParams params;
 
     params.project_to_first_portal_plane =
-        GetPrimType<bool>(h.attr("project_to_first_portal"), MON_PARAM_NAME_CHAIN_OPTS ".project_to_first_portal");
-    params.ent_owned_by_entry_portal = GetPrimType<bool>(h.attr("entity_owned_by_entry_portal"),
-                                                         MON_PARAM_NAME_CHAIN_OPTS ".entity_owned_by_entry_portal");
-    params.map_origin_empty =
-        GetPrimType<bool>(h.attr("map_origin_empty"), MON_PARAM_NAME_CHAIN_OPTS ".map_origin_empty");
-    params.record_flags = GetPrimType<uint32_t>(h.attr("record_flags"), MON_PARAM_NAME_CHAIN_OPTS ".record_flags");
-    params.n_max_teleports = GetPrimType<size_t>(h.attr("max_teleports"), MON_PARAM_NAME_CHAIN_OPTS ".max_teleports");
+        GetPrimType<bool>(h.attr("project_to_first_portal"), MPC_PARAM_NAME_OPTS ".project_to_first_portal");
+    params.ent_owned_by_entry_portal =
+        GetPrimType<bool>(h.attr("entity_owned_by_entry_portal"), MPC_PARAM_NAME_OPTS ".entity_owned_by_entry_portal");
+    params.map_origin_empty = GetPrimType<bool>(h.attr("map_origin_empty"), MPC_PARAM_NAME_OPTS ".map_origin_empty");
+    params.record_flags = GetPrimType<uint32_t>(h.attr("record_flags"), MPC_PARAM_NAME_OPTS ".record_flags");
+    params.n_max_teleports = GetPrimType<size_t>(h.attr("max_teleports"), MPC_PARAM_NAME_OPTS ".max_teleports");
 
     mon::GameVersion gv;
-    int gv_val = GetPrimType<int>(h.attr("game_version"), MON_PARAM_NAME_CHAIN_OPTS ".game_version");
+    int gv_val = GetPrimType<int>(h.attr("game_version"), MPC_PARAM_NAME_OPTS ".game_version");
     if (gv_val == 5135)
         gv = mon::GV_5135;
     else if (gv_val == 9862575)
         gv = mon::GV_9862575;
     else
-        throw py::value_error("unexpected value for " MON_PARAM_NAME_CHAIN_OPTS ".game_version");
+        throw py::value_error("unexpected value for " MPC_PARAM_NAME_OPTS ".game_version");
 
     return {params, gv};
 }
 
 static bool GetEntryPortalFromParam(py::handle h)
 {
-    int entry_color = GetPrimType<int>(h, MON_PARAM_NAME_CHAIN_ENTRY_PORTAL);
-    if (entry_color == MON_BLUE_PORTAL)
+    int entry_color = GetPrimType<int>(h, MPC_PARAM_NAME_ENTRY_PORTAL);
+    if (entry_color == MPC_BLUE_PORTAL)
         return true;
-    else if (entry_color == MON_ORANGE_PORTAL)
+    else if (entry_color == MPC__ORANGE_PORTAL)
         return false;
     else
-        throw py::value_error("unexpected value for " MON_PARAM_NAME_CHAIN_ENTRY_PORTAL);
+        throw py::value_error("unexpected value for " MPC_PARAM_NAME_ENTRY_PORTAL);
 }
 
 static py::object ConvertResultToPython(const mon::TeleportChainParams& params, const mon::TeleportChainResult& result)
 {
-    auto my_mod = py::module_::import(MON_PACKAGE_NAME);
+    auto my_mod = py::module_::import(MPC_MODULE_NAME);
     auto c_color = my_mod.attr("Color");
     auto c_result = my_mod.attr("ChainResult");
 

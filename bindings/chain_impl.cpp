@@ -39,8 +39,11 @@ public:
                 GetVec3(h.attr("origin"), MON_PY_ENT_PLAYER_CLASS ".origin"),
                 GetPrimType<bool>(h.attr("crouched"), MON_PY_ENT_PLAYER_CLASS ".crouched"));
         } else if (py::isinstance(h, c_ball)) {
+            float radius = GetPrimType<float>(h.attr("radius"), MON_PY_ENT_BALL_CLASS ".radius");
+            if (radius < 1.f) // same assert used in ShouldTeleport to account for portal hole dimensions
+                throw py::value_error(MON_PY_ENT_BALL_CLASS ".radius must be at least 1");
             return mon::Entity::CreateBall(GetVec3(h.attr("center"), MON_PY_ENT_BALL_CLASS ".center"),
-                                           GetPrimType<float>(h.attr("radius"), MON_PY_ENT_BALL_CLASS ".radius"));
+                                           radius);
         } else {
             throw py::type_error("'" MON_PARAM_NAME_CHAIN_ENT "' is not an instance of " MON_PY_ENT_PLAYER_CLASS
                                  " or " MON_PY_ENT_BALL_CLASS);
@@ -63,9 +66,9 @@ static mon::PortalPair ConvertPortalPairToNative(py::handle h, mon::GameVersion 
 
     int last_placed = GetPrimType<int>(h.attr("last_placed"), MON_PARAM_NAME_CHAIN_PAIR ".last_placed");
     mon::PlacementOrder order;
-    if (last_placed == 1)
+    if (last_placed == MON_BLUE_PORTAL)
         order = mon::PlacementOrder::ORANGE_OPEN_BLUE_NEW_LOCATION;
-    else if (last_placed == 2)
+    else if (last_placed == MON_ORANGE_PORTAL)
         order = mon::PlacementOrder::BLUE_OPEN_ORANGE_NEW_LOCATION;
     else
         throw py::value_error("unexpected value for " MON_PARAM_NAME_CHAIN_PAIR ".last_placed");
@@ -118,9 +121,9 @@ static std::pair<mon::TeleportChainParams, mon::GameVersion> ConvertParamsToNati
 static bool GetEntryPortalFromParam(py::handle h)
 {
     int entry_color = GetPrimType<int>(h, MON_PARAM_NAME_CHAIN_ENTRY_PORTAL);
-    if (entry_color == 1)
+    if (entry_color == MON_BLUE_PORTAL)
         return true;
-    else if (entry_color == 2)
+    else if (entry_color == MON_ORANGE_PORTAL)
         return false;
     else
         throw py::value_error("unexpected value for " MON_PARAM_NAME_CHAIN_ENTRY_PORTAL);

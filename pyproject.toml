@@ -13,5 +13,5 @@ test = ["pytest>=8"]
 
 [tool.scikit-build]
 wheel.packages = ["python/src/monocle_portal"]
-build-dir = "build_wheel/{wheel_tag}"
+build-dir = "out/scikit-build/{wheel_tag}"
 cmake.version = ">=4.2"

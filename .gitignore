@@ -428,5 +428,4 @@ FodyWeavers.xsd
 build/
 out/
 .venv/
-build_wheel/
 .vscode/

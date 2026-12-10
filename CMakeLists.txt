@@ -35,7 +35,3 @@ install(TARGETS _monocle_portal_cpp
     LIBRARY DESTINATION monocle_portal
     RUNTIME DESTINATION monocle_portal
 )
-
-# python -m pip install -e . -v
-# python -m pip install -e . -v -C"cmake.build-type=Debug"
-# python -m idlelib

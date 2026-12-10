@@ -15,9 +15,10 @@ namespace py = pybind11;
 
 #define MPC_PY_ENT_PLAYER_CLASS "PlayerEntity"
 #define MPC_PY_ENT_BALL_CLASS "BallEntity"
+#define MPC_PY_PLANE_DIFF_CLASS "PointToPortalUlpDist"
 
 #define MPC_BLUE_PORTAL 1
-#define MPC__ORANGE_PORTAL 2
+#define MPC_ORANGE_PORTAL 2
 
 namespace mpc {
 

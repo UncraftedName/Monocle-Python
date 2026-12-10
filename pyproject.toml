@@ -5,12 +5,30 @@ build-backend = "scikit_build_core.build"
 [project]
 name = "monocle-portal"
 version = "2.2.1"  # match monocle_lib version with an additional python version
+description = "A wrapper of the C++ angle glitch library \"monocle\""
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name ="Max Biryukov (UncraftedName)", email="uncraftedname@gmail.com"}]
+keywords = ["portal", "angle glitch", "VAG"]
 requires-python = ">=3.12"
 dependencies = ["numpy"]
+import-names = ["monocle_portal"]
+classifiers = [
+	"Programming Language :: Python :: 3 :: Only",
+	"Programming Language :: C++",
+	"Operating System :: Microsoft :: Windows",
+	"Development Status :: 4 - Beta",
+	"Intended Audience :: Developers",
+	"Topic :: Games/Entertainment",
+]
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
 pandas = ["pandas"]
+docs = ["mkdocs", "mkdocstrings[python]"]
+
+[project.urls]
+source = "https://github.com/UncraftedName/Monocle-Python"
 
 [tool.scikit-build]
 wheel.packages = ["python/src/monocle_portal"]

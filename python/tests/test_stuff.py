@@ -23,6 +23,7 @@ def test_vag_unpack_result():
     )
     pp = mon.PortalPair(blue, orange, last_placed=mon.Color.BLUE)
     ent = mon.PlayerEntity.from_center((-127.96876, -191.24300, 182.03125), crouched=True)
+
     res = mon.generate_chain(pp, ent)
 
     assert res.max_teleports_exceeded == False
@@ -40,6 +41,13 @@ def test_vag_unpack_result():
     assert len(res.entities) == 4
     assert res.entities[-1] == res.final_entity
     assert list(res.teleport_directions) == [mon.Color.ORANGE, mon.Color.BLUE, mon.Color.BLUE]
+
+    assert list(res.portal_plane_diffs) == [
+        mon.PointToPortalUlpDist(n_ulps=0, axis=0, point_was_behind_portal=True),
+        mon.PointToPortalUlpDist(n_ulps=1, axis=0, point_was_behind_portal=True),
+        mon.PointToPortalUlpDist(n_ulps=1, axis=0, point_was_behind_portal=False),
+        None,
+    ]
 
 
 # test game version
@@ -181,11 +189,13 @@ def test_empty_chain():
     opts = mon.ChainOptions()
     opts.project_to_first_portal = False
     opts.entry_portal = mon.Color.BLUE
+    opts.record_flags = mon.RecordFlags.ALL()
 
     res = mon.generate_chain(pp, ent, opts)
 
     assert len(res.entities) == 1
     assert res.teleport_directions == tuple()
+    assert len(res.portal_plane_diffs) == 1
 
 
 if __name__ == "__main__":

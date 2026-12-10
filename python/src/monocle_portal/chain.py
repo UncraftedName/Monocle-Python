@@ -1,6 +1,7 @@
 import abc
 import collections
 import enum
+import functools
 import re
 import typing
 from dataclasses import dataclass
@@ -116,7 +117,29 @@ class BallEntity(Entity):
         return np.float32(self.radius) == np.float32(o.radius) and np.array_equal(np.float32(self.origin), np.float32(o.origin))
 
 
-class RecordFlag(enum.IntFlag):
+@dataclass
+class PointToPortalUlpDist:
+    """A distance from a point to a portal plane in float ulps.
+
+    The number of ulps is always positive and can represent a point in front of
+    *or* behind the portal plane. The point is always nudged only in a single
+    dimension along the portal's greatest normal component.
+
+    v behind v         v in front v
+    1        0 |->     1         2
+               ^ portal plane
+
+    Attributes:
+        n_ulps (int): Distance in ulps.
+        axis (int): Which axis the point was nudge on (x=0,y=1,z=2) along the portal normal.
+        point_was_behind_portal (bool): If ShouldTeleport was initially true.
+    """
+    n_ulps: int
+    axis: int
+    point_was_behind_portal: bool
+
+
+class RecordFlags(enum.IntFlag):
     """Enables recording of various detailed information about a teleport chain.
 
     For each of these flags, additional fields will be set in ChainResult.
@@ -127,12 +150,18 @@ class RecordFlag(enum.IntFlag):
     ENTITY = 1 << 0
     """Record the entity's position at the start and after each teleport."""
 
-    # PlaneDiffs = enum.auto() TODO
+    PORTAL_PLANE_DIFFS = 1 << 1
+    """Record the distance from the entity (center) to the nearby portal plane."""
 
     TELEPORT_DIRECTIONS = 1 << 2
     """Record which portal did each teleport."""
 
     # TODO: graphviz
+
+    @classmethod
+    def ALL(cls):
+        """Return all possible enabled flags."""
+        return functools.reduce(lambda a, b: a | b, cls)
 
 
 class Color(enum.IntEnum):
@@ -195,7 +224,7 @@ class ChainOptions:
     entry_portal: Color | None = None
     entity_owned_by_entry_portal: bool = True
     map_origin_empty: bool = False
-    record_flags: RecordFlag = RecordFlag.ENTITY | RecordFlag.TELEPORT_DIRECTIONS
+    record_flags: RecordFlags = RecordFlags.ENTITY | RecordFlags.TELEPORT_DIRECTIONS | RecordFlags.PORTAL_PLANE_DIFFS
     max_teleports: int = 10
 
 
@@ -283,6 +312,12 @@ class ChainResult:
             the ENTITY flag, this has the initial entity and each intermediate
             entity after each teleport. Has 'total_teleports + 1' elements.
 
+        portal_plane_diffs (tuple[PointToPortalUlpDist | None, ...] | None): If
+            ChainOptions.record_flags has the PORTAL_PLANE_DIFFS flag, this has
+            the distance to nearby portals. This is only applicable when the
+            cumulative teleport is 0 or 1 (at entry or exit, respectively),
+            otherwise the plane diff is None. Has 'total_teleports + 1' elements.
+
         teleport_directions (tuple[Color, ...] | None): If ChainOptions.record_flags
             has the TELEPORT_DIRECTIONS flag, has a list of all portals that
             did each teleport. Has 'total_teleports' elements.
@@ -292,7 +327,7 @@ class ChainResult:
     cumulative_teleports: int
     final_entity: Entity
     entities: tuple[Entity, ...] | None
-    # TODO plane diffs
+    portal_plane_diffs: tuple[PointToPortalUlpDist | None, ...] | None
     teleport_directions: tuple[Color, ...] | None
 
 

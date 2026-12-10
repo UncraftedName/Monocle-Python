@@ -168,6 +168,25 @@ def test_angle_matrix():
     assert r == pytest.approx((0.0252013206, -0.747828066, -0.663414001), abs=1e-4)
     assert u == pytest.approx((0.870001912, -0.310468525, 0.383022189), abs=1e-4)
 
+# should return entity lists and such, but they should have length 0
+
+
+def test_empty_chain():
+    pp = mon.PortalPair(
+        blue=mon.Portal((0, 0, 0), (0, 0, 0)),
+        orange=mon.Portal((100, 100, 100), (0, 0, 0)),
+        last_placed=mon.Color.BLUE,
+    )
+    ent = mon.PlayerEntity((1000, 1000, 1000), crouched=False)
+    opts = mon.ChainOptions()
+    opts.project_to_first_portal = False
+    opts.entry_portal = mon.Color.BLUE
+
+    res = mon.generate_chain(pp, ent, opts)
+
+    assert len(res.entities) == 1
+    assert res.teleport_directions == tuple()
+
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

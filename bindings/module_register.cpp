@@ -26,6 +26,7 @@ PYBIND11_MODULE(_monocle_portal_cpp, m)
           &mpc::GenerateChain,
           py::arg(MPC_PARAM_NAME_PORTAL_PAIR),
           py::arg(MPC_PARAM_NAME_ENT),
+          py::arg(MPC_PARAM_NAME_OPTS),
           py::arg(MPC_PARAM_NAME_ENTRY_PORTAL),
-          py::arg(MPC_PARAM_NAME_OPTS));
+          py::arg(MPC_PARAM_NAME_CUSTOM_RECORD_FLAGS));
 }

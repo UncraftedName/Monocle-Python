@@ -13,7 +13,7 @@ python -m venv .venv
 ```ps
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 ```
-3. Install the package to the virtual environment.
+3. Build and install the package to the virtual environment.
 ```ps
 .\.venv\Scripts\python.exe -m pip install -v ".[test]"
 ```

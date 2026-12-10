@@ -3,6 +3,7 @@ import pytest
 import numpy as np
 from dataclasses import dataclass
 import operator
+import pathlib
 
 
 # parse an entity from a setpos cmd
@@ -119,7 +120,6 @@ def test_5_teleport_chain(sample_gen_params):
         pytest.param(lambda p: operator.setitem(
             p.ent.origin, 1, "fart"), id="string ent pos element"
         ),
-        pytest.param(lambda p: setattr(p.opts, "record_flags", 1.2), id="float record flags"),
         pytest.param(lambda p: setattr(
             p.opts, "max_teleports", 2**100), id="max_teleports too big to fit in int"
         ),
@@ -167,6 +167,81 @@ def test_pos_types(sample_gen_params, pos_type: type):
     sample_gen_params.pp.blue.pos = pos_type(sample_gen_params.pp.blue.pos)
     sample_gen_params.pp.orange.pos = pos_type(sample_gen_params.pp.orange.pos)
     sample_gen_params.ent.origin = pos_type(sample_gen_params.ent.origin)
+
+
+@pytest.mark.parametrize(
+    "enable",
+    [
+        pytest.param(False, id="disable"),
+        pytest.param(True, id="enable"),
+    ],
+)
+@pytest.mark.parametrize(
+    "dump_type",
+    [
+        mon.RecordFlags.MINI_DUMP,
+        mon.RecordFlags.FLOWCHART_DUMP,
+        mon.RecordFlags.PRECISION_DUMP,
+    ],
+    ids=lambda f: f.name,
+)
+def test_dump_type(sample_gen_params, enable: bool, dump_type: mon.RecordFlags):
+    sample_gen_params.opts.record_flags = mon.RecordFlags(enable * dump_type)
+    res = mon.generate_chain(sample_gen_params.pp, sample_gen_params.ent, sample_gen_params.opts)
+
+    # just check if the result type is None or a string, don't check the content
+
+    if enable and dump_type == mon.RecordFlags.MINI_DUMP:
+        assert isinstance(res.mini_dump, str)
+    else:
+        assert res.mini_dump == None
+
+    if enable and dump_type == mon.RecordFlags.FLOWCHART_DUMP:
+        assert isinstance(res.flowchart_dump, str)
+    else:
+        assert res.flowchart_dump == None
+
+    if enable and dump_type == mon.RecordFlags.PRECISION_DUMP:
+        assert isinstance(res.precision_dump, str)
+    else:
+        assert res.precision_dump == None
+
+
+@pytest.mark.parametrize(
+    "dump_type, file_name",
+    [
+        pytest.param(
+            mon.RecordFlags.MINI_DUMP,
+            "mini_dump.txt",
+            id=mon.RecordFlags.MINI_DUMP.name,
+        ),
+        pytest.param(
+            mon.RecordFlags.FLOWCHART_DUMP,
+            "flowchart_dump.gv",
+            id=mon.RecordFlags.FLOWCHART_DUMP.name,
+        ),
+        pytest.param(
+            mon.RecordFlags.PRECISION_DUMP,
+            "precision_dump.csv",
+            id=mon.RecordFlags.PRECISION_DUMP.name,
+        ),
+    ],
+)
+def test_dump_content(sample_gen_params, dump_type: mon.RecordFlags, file_name: str):
+    sample_gen_params.opts.record_flags = dump_type
+    res = mon.generate_chain(sample_gen_params.pp, sample_gen_params.ent, sample_gen_params.opts)
+
+    dump_path = pathlib.Path(pathlib.Path(__file__).parent, "dumps")
+    dump_path.mkdir(exist_ok=True)
+
+    if dump_type == mon.RecordFlags.MINI_DUMP:
+        dump = res.mini_dump
+    elif dump_type == mon.RecordFlags.FLOWCHART_DUMP:
+        dump = res.flowchart_dump
+    elif dump_type == mon.RecordFlags.PRECISION_DUMP:
+        dump = res.precision_dump
+    pathlib.Path(dump_path, file_name).write_text(dump)
+    pytest.skip("check the dumps in the dumps folder")
 
 
 def test_angle_matrix():

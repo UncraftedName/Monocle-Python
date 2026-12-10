@@ -194,17 +194,25 @@ def test_dump_type(sample_gen_params, enable: bool, dump_type: mon.RecordFlags):
     if enable and dump_type == mon.RecordFlags.MINI_DUMP:
         assert isinstance(res.mini_dump, str)
     else:
-        assert res.mini_dump == None
+        assert res.mini_dump is None
 
     if enable and dump_type == mon.RecordFlags.FLOWCHART_DUMP:
         assert isinstance(res.flowchart_dump, str)
     else:
-        assert res.flowchart_dump == None
+        assert res.flowchart_dump is None
 
     if enable and dump_type == mon.RecordFlags.PRECISION_DUMP:
         assert isinstance(res.precision_dump, str)
     else:
-        assert res.precision_dump == None
+        assert res.precision_dump is None
+        assert res.precision_dump_as_graphviz is None
+
+
+@pytest.fixture
+def dump_dir():
+    dd = pathlib.Path(pathlib.Path(__file__).parent, "dumps")
+    dd.mkdir(exist_ok=True)
+    return dd
 
 
 @pytest.mark.parametrize(
@@ -227,12 +235,9 @@ def test_dump_type(sample_gen_params, enable: bool, dump_type: mon.RecordFlags):
         ),
     ],
 )
-def test_dump_content(sample_gen_params, dump_type: mon.RecordFlags, file_name: str):
+def test_dump_content(sample_gen_params, dump_dir, dump_type: mon.RecordFlags, file_name: str):
     sample_gen_params.opts.record_flags = dump_type
     res = mon.generate_chain(sample_gen_params.pp, sample_gen_params.ent, sample_gen_params.opts)
-
-    dump_path = pathlib.Path(pathlib.Path(__file__).parent, "dumps")
-    dump_path.mkdir(exist_ok=True)
 
     if dump_type == mon.RecordFlags.MINI_DUMP:
         dump = res.mini_dump
@@ -240,8 +245,20 @@ def test_dump_content(sample_gen_params, dump_type: mon.RecordFlags, file_name: 
         dump = res.flowchart_dump
     elif dump_type == mon.RecordFlags.PRECISION_DUMP:
         dump = res.precision_dump
-    pathlib.Path(dump_path, file_name).write_text(dump)
-    pytest.skip("check the dumps in the dumps folder")
+    pathlib.Path(dump_dir, file_name).write_text(dump)
+    pytest.skip(f"check '{dump_dir.name}/{file_name}'")
+
+
+def test_precision_dump_as_graphviz(sample_gen_params, dump_dir):
+    sample_gen_params.opts.record_flags = mon.RecordFlags.PRECISION_DUMP
+    res = mon.generate_chain(sample_gen_params.pp, sample_gen_params.ent, sample_gen_params.opts)
+    try:
+        gv = res.precision_dump_as_graphviz
+    except ImportError:
+        pytest.skip("pandas is not installed")
+    file_name = 'precision_dump.gv'
+    pathlib.Path(dump_dir, file_name).write_text(gv)
+    pytest.skip(f"check '{dump_dir.name}/{file_name}'")
 
 
 def test_angle_matrix():

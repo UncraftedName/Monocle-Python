@@ -15,7 +15,7 @@ python -m venv .venv
 ```
 3. Build and install the package to the virtual environment.
 ```ps
-.\.venv\Scripts\python.exe -m pip install -v ".[test]"
+.\.venv\Scripts\python.exe -m pip install -v ".[test,pandas]"
 ```
 You should now be able to import the module `monocle_portal` in the virtual environment and run the pytest scripts in `python/tests`.
 
@@ -23,7 +23,7 @@ You should now be able to import the module `monocle_portal` in the virtual envi
 If you want to debug the C++ code with a debugger,
 you can build a Debug version of the library:
 ```ps
-.\.venv\Scripts\python.exe -m pip install -v ".[test]" -C"cmake.build-type=Debug"
+.\.venv\Scripts\python.exe -m pip install -v ".[test,pandas]" -C"cmake.build-type=Debug"
 ```
 Then one approach is to launch idle and attach the visual studio debugger:
 ```

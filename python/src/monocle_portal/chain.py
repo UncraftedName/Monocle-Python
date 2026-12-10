@@ -355,9 +355,16 @@ class ChainResult:
         precision_dump (str | None): If ChainOptions.record_flags has the
             PRECISION_DUMP flag, this has a string dump that can be exported to
             a csv file. This file contains the exact floating point values of
-            all relevant fields that were involved in teleports. The same
+            all relevant fields that were involved in the chain. The same
             process is repeated using doubles (treating this as the ground
             truth), and an error is shown for the float vs double values.
+
+        precision_dump_as_graphviz (str | None): If a precision_dump was made,
+            this converts that dump to a graphviz format which shows the float,
+            double, and error values for all relevant fields that were involved
+            in the chain. It also shows a dependency of the fields (portal
+            angles used to calculate teleport matrix, teleport matrix is used
+            to calculate new entity position, etc).
     """
     max_teleports_exceeded: bool
     total_teleports: int
@@ -370,6 +377,19 @@ class ChainResult:
     flowchart_dump: str | None = field(repr=False)
     precision_dump: str | None = field(repr=False)
 
+    @property
+    def precision_dump_as_graphviz(self) -> str | None:
+        """"""
+        if self.precision_dump is None:
+            return None
+        try:
+            from .csv_dump_to_gv import _convert_csv_to_gv
+        except ModuleNotFoundError as e:
+            if e.name != 'pandas':
+                raise
+            raise ImportError("'precision_dump_as_graphviz' requires pandas") from e
+        return _convert_csv_to_gv(self.precision_dump)
+
 
 def generate_chain(
         portal_pair: PortalPair,
@@ -381,7 +401,9 @@ def generate_chain(
     When an entity is teleported, it may get teleported multiple times in one
     tick. This function iterates through that process (up to a maximum number
     of teleports), provides the final entity position, and possibly other more
-    detailed information about the "teleport chain".
+    detailed information about the "teleport chain". The logic starts with the
+    assumption that the entry_portal's Touch() function was called with the
+    given entity, even if it is really far away.
 
     This function is meant to simulate portal teleport code *exactly* down to
     floating-point precision. All float-like arrays accept any float sequence

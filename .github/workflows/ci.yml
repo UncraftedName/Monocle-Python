@@ -27,7 +27,17 @@ jobs:
         run: .\.venv\Scripts\python.exe -m pip install --upgrade pip
 
       - name: build & install package
-        run: .\.venv\Scripts\python.exe -m pip install -v ".[test]"
+        run: .\.venv\Scripts\python.exe -m pip install -v ".[test,pandas]"
 
       - name: run tests
+        env:
+          COLUMNS: 120
         run: .\.venv\Scripts\python.exe -m pytest -v
+
+      - name: upload test dumps
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chain-dumps
+          path: python/tests/dumps
+          if-no-files-found: ignore

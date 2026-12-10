@@ -429,3 +429,4 @@ build/
 out/
 .venv/
 .vscode/
+python/tests/dumps

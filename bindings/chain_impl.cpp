@@ -140,7 +140,10 @@ static bool GetEntryPortalFromParam(py::handle h)
         throw py::value_error("unexpected value for " MPC_PARAM_NAME_ENTRY_PORTAL);
 }
 
-static py::object ConvertResultToPython(const mon::TeleportChainParams& params, const mon::TeleportChainResult& result)
+static py::object ConvertResultToPython(const mon::TeleportChainParams& params,
+                                        const mon::TeleportChainResult& result,
+                                        uint32_t orig_record_flags,
+                                        uint32_t custom_record_flags)
 {
     auto my_mod = py::module_::import(MPC_MODULE_NAME);
     auto c_color = my_mod.attr("Color");
@@ -148,8 +151,10 @@ static py::object ConvertResultToPython(const mon::TeleportChainParams& params, 
 
     auto& convertHelper = ConversionHelper::Singleton();
 
+    // for the returned lists, only create the objects if the user specified it (orig_record_flags)
+
     py::object p_ents;
-    if (params.record_flags & mon::TCRF_RECORD_ENTITY) {
+    if (orig_record_flags & mon::TCRF_RECORD_ENTITY) {
         py::tuple tup(result.ents.size());
         for (size_t i = 0; i < result.ents.size(); i++)
             tup[i] = std::move(convertHelper.EntToPy(result.ents[i]));
@@ -159,7 +164,7 @@ static py::object ConvertResultToPython(const mon::TeleportChainParams& params, 
     }
 
     py::object p_tp_dirs;
-    if (params.record_flags & mon::TCRF_RECORD_TP_DIRS) {
+    if (orig_record_flags & mon::TCRF_RECORD_TP_DIRS) {
         py::tuple tup(result.tp_dirs.size());
         for (size_t i = 0; i < result.tp_dirs.size(); i++)
             tup[i] = c_color(result.tp_dirs[i] == params.first_tp_from_blue ? MPC_BLUE_PORTAL : MPC_ORANGE_PORTAL);
@@ -169,7 +174,7 @@ static py::object ConvertResultToPython(const mon::TeleportChainParams& params, 
     }
 
     py::object p_plane_diffs;
-    if (params.record_flags & mon::TCRF_RECORD_PLANE_DIFFS) {
+    if (orig_record_flags & mon::TCRF_RECORD_PLANE_DIFFS) {
         py::tuple tup(result.portal_plane_diffs.size());
         for (size_t i = 0; i < result.portal_plane_diffs.size(); i++)
             tup[i] = convertHelper.PointPlaneDistToPy(result.portal_plane_diffs[i]);
@@ -178,19 +183,56 @@ static py::object ConvertResultToPython(const mon::TeleportChainParams& params, 
         p_plane_diffs = py::none();
     }
 
+    // for all of the dumps, write them to this string stream and reuse it
+    std::ostringstream os;
+
+    py::object dump_mini;
+    if (custom_record_flags & MPC_CUSTOM_RECORD_FLAG_MINI) {
+        result.MiniDump(os, params);
+        dump_mini = py::str(os.str());
+        os.str("");
+        os.clear();
+    } else {
+        dump_mini = py::none();
+    }
+
+    py::object dump_flowchart;
+    if (custom_record_flags & MPC_CUSTOM_RECORD_FLAG_FLOWCHART) {
+        os << result.graphviz_flow_control;
+        dump_flowchart = py::str(os.str());
+        os.str("");
+        os.clear();
+    } else {
+        dump_flowchart = py::none();
+    }
+
+    py::object dump_precision_csv;
+    if (custom_record_flags & MPC_CUSTOM_RECORD_FLAG_PRECISION_CSV) {
+        result.CompareWithHighPrecisionChainToCsv(os, params);
+        dump_precision_csv = py::str(os.str());
+        os.str("");
+        os.clear();
+    } else {
+        dump_precision_csv = py::none();
+    }
+
     return c_result(py::arg("max_teleports_exceeded") = result.max_tps_exceeded,
                     py::arg("total_teleports") = result.total_n_teleports,
                     py::arg("cumulative_teleports") = result.cum_teleports,
                     py::arg("final_entity") = std::move(convertHelper.EntToPy(result.ent)),
                     py::arg("entities") = std::move(p_ents),
                     py::arg("portal_plane_diffs") = std::move(p_plane_diffs),
-                    py::arg("teleport_directions") = std::move(p_tp_dirs));
+                    py::arg("teleport_directions") = std::move(p_tp_dirs),
+                    py::arg("mini_dump") = dump_mini,
+                    py::arg("flowchart_dump") = dump_flowchart,
+                    py::arg("precision_dump") = dump_precision_csv);
 }
 
 py::object GenerateChain(const py::object& portal_pair,
                          const py::object& entity,
+                         const py::object& options,
                          const py::object& entry_portal,
-                         const py::object& options)
+                         const py::object& custom_record_flags)
 {
     auto [params, gv] = ConvertParamsToNative(options);
     params.first_tp_from_blue = GetEntryPortalFromParam(entry_portal);
@@ -198,10 +240,30 @@ py::object GenerateChain(const py::object& portal_pair,
     params.ent = ConversionHelper::Singleton().EntToNative(entity);
     params.pp = &pp;
 
+    /*
+    * The API I set up in monocle for the all the custom dumps is pretty gross
+    * and botched. I'd like the python bindings to hide at least a little bit
+    * of that grossness, and that (partially) goes here. All of the dumps
+    * require certain record flags to be set when generating the chain; I'll
+    * set those for the user here. BUT to not return the python objects if the
+    * user didn't request them, I'll pass the orignal param flags to the
+    * function which makes the python result.
+    */
+
+    uint32_t custom_flags = GetPrimType<uint32_t>(custom_record_flags, MPC_PARAM_NAME_CUSTOM_RECORD_FLAGS);
+    uint32_t orig_record_flags = params.record_flags;
+
+    if (custom_flags & MPC_CUSTOM_RECORD_FLAG_MINI)
+        params.record_flags |= mon::TCRF_RECORD_ENTITY | mon::TCRF_RECORD_TP_DIRS;
+    if (custom_flags & MPC_CUSTOM_RECORD_FLAG_FLOWCHART)
+        params.record_flags |= mon::TCRF_RECORD_GRAPHVIZ_FLOW_CONTROL | mon::TCRF_RECORD_PLANE_DIFFS;
+    if (custom_flags & MPC_CUSTOM_RECORD_FLAG_PRECISION_CSV)
+        params.record_flags |= mon::TCRF_RECORD_ENTITY | mon::TCRF_RECORD_TP_DIRS;
+
     mon::TeleportChainResult result;
     mon::GenerateTeleportChain(params, result);
 
-    return ConvertResultToPython(params, result);
+    return ConvertResultToPython(params, result, orig_record_flags, custom_flags);
 }
 
 } // namespace mpc

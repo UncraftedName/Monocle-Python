@@ -4,7 +4,7 @@ import enum
 import functools
 import re
 import typing
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -156,12 +156,33 @@ class RecordFlags(enum.IntFlag):
     TELEPORT_DIRECTIONS = 1 << 2
     """Record which portal did each teleport."""
 
-    # TODO: graphviz
+    # The flags below don't exist in the monocle library or need special
+    # handling, so I'll make them outside the range of any C++ flag and pass
+    # them as a separate parameter to generate_chain.
+
+    __MIN_CUSTOM_FLAG_SHIFT = 100
+
+    MINI_DUMP = 1 << 100
+    """Generate a short visual representation of each teleport for printing to stdout."""
+
+    FLOWCHART_DUMP = 1 << 101
+    """Generate a graphviz flowchart of the teleport sequence."""
+
+    PRECISION_DUMP = 1 << 102
+    """Generate a csv file with floating point errors for each teleport."""
 
     @classmethod
     def ALL(cls):
         """Return all possible enabled flags."""
         return functools.reduce(lambda a, b: a | b, cls)
+
+    # everything before CUSTOM_SHIFT
+    def _get_mon_lib_flags(self):
+        return self & ((1 << self.__MIN_CUSTOM_FLAG_SHIFT) - 1)
+
+    # everything after CUSTOM_SHIFT
+    def _get_custom_flags(self):
+        return int(self) >> self.__MIN_CUSTOM_FLAG_SHIFT
 
 
 class Color(enum.IntEnum):
@@ -321,14 +342,33 @@ class ChainResult:
         teleport_directions (tuple[Color, ...] | None): If ChainOptions.record_flags
             has the TELEPORT_DIRECTIONS flag, has a list of all portals that
             did each teleport. Has 'total_teleports' elements.
+
+        mini_dump (str | None): If ChainOptions.record_flags has the MINI_DUMP
+            flag, this has a string that can be printed to stdout that visually
+            shows the teleports that happened in the chain.
+
+        flowchart_dump (str | None): If ChainOptions.record_flags has the
+            FLOWCHART_DUMP flag, this has a string dump that can be exported to
+            a graphviz (.gv) file. This flowchart is a compact representation of
+            every portal Touch() call as well as the teleport queue.
+
+        precision_dump (str | None): If ChainOptions.record_flags has the
+            PRECISION_DUMP flag, this has a string dump that can be exported to
+            a csv file. This file contains the exact floating point values of
+            all relevant fields that were involved in teleports. The same
+            process is repeated using doubles (treating this as the ground
+            truth), and an error is shown for the float vs double values.
     """
     max_teleports_exceeded: bool
     total_teleports: int
     cumulative_teleports: int
     final_entity: Entity
-    entities: tuple[Entity, ...] | None
-    portal_plane_diffs: tuple[PointToPortalUlpDist | None, ...] | None
-    teleport_directions: tuple[Color, ...] | None
+    entities: tuple[Entity, ...] | None = field(repr=False)
+    portal_plane_diffs: tuple[PointToPortalUlpDist | None, ...] | None = field(repr=False)
+    teleport_directions: tuple[Color, ...] | None = field(repr=False)
+    mini_dump: str | None = field(repr=False)
+    flowchart_dump: str | None = field(repr=False)
+    precision_dump: str | None = field(repr=False)
 
 
 def generate_chain(
@@ -373,7 +413,18 @@ def generate_chain(
             entry_portal = Color.BLUE
         else:
             entry_portal = Color.ORANGE
-    return _monocle_portal_cpp._generate_chain_impl(portal_pair, entity, entry_portal, options)
+
+    orig_record_flags = options.record_flags
+    options.record_flags = options.record_flags._get_mon_lib_flags()
+    ret = _monocle_portal_cpp._generate_chain_impl(
+        portal_pair,
+        entity,
+        options,
+        entry_portal,
+        orig_record_flags._get_custom_flags(),
+    )
+    options.record_flags = orig_record_flags
+    return ret
 
 
 def angle_matrix(angles: float_array_like) -> np.typing.NDArray[np.float32]:
@@ -386,7 +437,7 @@ def angle_matrix(angles: float_array_like) -> np.typing.NDArray[np.float32]:
         angles (ArrayLike): The angles (pitch, yaw, roll) in degrees.
 
     Returns:
-        The local forward, right, and up vectors as 3 rows in a np matrix.
+        The local forward, right, and up vectors as 3 rows in a numpy matrix.
     """
     r = np.radians(angles)
     cp, cy, cr = np.cos(r)

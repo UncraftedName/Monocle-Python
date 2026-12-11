@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../css/theme_extra.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
         <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+        <link href="../mkdocstrings.css" rel="stylesheet" />
     
       <script>
         // Current page data
@@ -47,75 +48,69 @@
               <ul class="current">
                 <li class="toctree-l1 current"><a class="reference internal current" href="#">API Reference</a>
     <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.PLAYER_STAND_HEIGHT">PLAYER_STAND_HEIGHT</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.PLAYER_CROUCH_HEIGHT">PLAYER_CROUCH_HEIGHT</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.Entity">Entity</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.PlayerEntity">PlayerEntity</a>
+    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal-attributes"></a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.PlayerEntity.from_str">from_str</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.PLAYER_STAND_HEIGHT"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;PLAYER_STAND_HEIGHT</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.PlayerEntity.from_center">from_center</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.PlayerEntity.get_setpos_cmd">get_setpos_cmd</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.PLAYER_CROUCH_HEIGHT"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;PLAYER_CROUCH_HEIGHT</a>
     </li>
         </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.BallEntity">BallEntity</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.Portal">Portal</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.PortalPair">PortalPair</a>
+    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal-classes"></a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.PortalPair.new_location_cmd">new_location_cmd</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.Entity"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Entity</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.PlayerEntity"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PlayerEntity</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#monocle_portal.PlayerEntity-functions">Methods:</a>
     </li>
         </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.RecordFlags">RecordFlags</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.BallEntity"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BallEntity</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.Portal"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Portal</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.PortalPair"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PortalPair</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.RecordFlags.ENTITY">ENTITY</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.RecordFlags.PORTAL_PLANE_DIFFS">PORTAL_PLANE_DIFFS</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.RecordFlags.TELEPORT_DIRECTIONS">TELEPORT_DIRECTIONS</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.RecordFlags.MINI_DUMP">MINI_DUMP</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.RecordFlags.FLOWCHART_DUMP">FLOWCHART_DUMP</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.RecordFlags.PRECISION_DUMP">PRECISION_DUMP</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.RecordFlags.ALL">ALL</a>
+    <li class="toctree-l4"><a class="reference internal" href="#monocle_portal.PortalPair-functions">Methods:</a>
     </li>
         </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.Color">Color</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.RecordFlags"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;RecordFlags</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.Color.BLUE">BLUE</a>
+    <li class="toctree-l4"><a class="reference internal" href="#monocle_portal.RecordFlags-attributes"></a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.Color.ORANGE">ORANGE</a>
+    <li class="toctree-l4"><a class="reference internal" href="#monocle_portal.RecordFlags-functions">Methods:</a>
     </li>
         </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.GameVersion">GameVersion</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.Color"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Color</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.GameVersion.V_5135">V_5135</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.GameVersion.V_9862575">V_9862575</a>
+    <li class="toctree-l4"><a class="reference internal" href="#monocle_portal.Color-attributes"></a>
     </li>
         </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.ChainOptions">ChainOptions</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.GameVersion"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;GameVersion</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#monocle_portal.GameVersion-attributes"></a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.ChainResult">ChainResult</a>
+        </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.PointToPortalUlpDist">PointToPortalUlpDist</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.ChainOptions"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ChainOptions</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.generate_chain">generate_chain</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.ChainResult"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ChainResult</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.angle_matrix">angle_matrix</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.PointToPortalUlpDist"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PointToPortalUlpDist</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal-functions">Functions:</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.generate_chain"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;generate_chain</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.angle_matrix"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;angle_matrix</a>
+    </li>
+        </ul>
     </li>
     </ul>
                 </li>
@@ -205,16 +200,16 @@ print(result.final_entity)
 
 
 
-
+<h2 id="monocle_portal-attributes"></h2>
 
 <div class="doc doc-object doc-attribute">
 
 
 
-<h2 id="monocle_portal.PLAYER_STAND_HEIGHT" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">PLAYER_STAND_HEIGHT</span> <span class="o">=</span> <span class="mi">72</span></code>
+<h3 id="monocle_portal.PLAYER_STAND_HEIGHT" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">PLAYER_STAND_HEIGHT</span> <span class="o">=</span> <span class="mi">72</span></code>
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -229,10 +224,10 @@ print(result.final_entity)
 
 
 
-<h2 id="monocle_portal.PLAYER_CROUCH_HEIGHT" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">PLAYER_CROUCH_HEIGHT</span> <span class="o">=</span> <span class="mi">36</span></code>
+<h3 id="monocle_portal.PLAYER_CROUCH_HEIGHT" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">PLAYER_CROUCH_HEIGHT</span> <span class="o">=</span> <span class="mi">36</span></code>
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -243,17 +238,17 @@ print(result.final_entity)
 
 </div>
 
-
+<h2 id="monocle_portal-classes"></h2>
 
 <div class="doc doc-object doc-class">
 
 
 
-<h2 id="monocle_portal.Entity" class="doc doc-heading">
-            <code>Entity</code>
+<h3 id="monocle_portal.Entity" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Entity</code>
 
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -295,11 +290,11 @@ print(result.final_entity)
 
 
 
-<h2 id="monocle_portal.PlayerEntity" class="doc doc-heading">
-            <code>PlayerEntity</code>
+<h3 id="monocle_portal.PlayerEntity" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>PlayerEntity</code>
 
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -358,15 +353,15 @@ print(result.final_entity)
 
 
 
-
+<h4 id="monocle_portal.PlayerEntity-functions">Methods:</h4>
 
 <div class="doc doc-object doc-function">
 
 
-<h3 id="monocle_portal.PlayerEntity.from_str" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">from_str</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">crouched</span><span class="p">)</span></code>
+<h5 id="monocle_portal.PlayerEntity.from_str" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">from_str</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">crouched</span><span class="p">)</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -461,10 +456,10 @@ ignored. If 3 floats cannot be found, ValueError is raised.</p>
 <div class="doc doc-object doc-function">
 
 
-<h3 id="monocle_portal.PlayerEntity.from_center" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">from_center</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">crouched</span><span class="p">)</span></code>
+<h5 id="monocle_portal.PlayerEntity.from_center" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">from_center</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">crouched</span><span class="p">)</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -479,10 +474,10 @@ ignored. If 3 floats cannot be found, ValueError is raised.</p>
 <div class="doc doc-object doc-function">
 
 
-<h3 id="monocle_portal.PlayerEntity.get_setpos_cmd" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">get_setpos_cmd</span><span class="p">()</span></code>
+<h5 id="monocle_portal.PlayerEntity.get_setpos_cmd" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">get_setpos_cmd</span><span class="p">()</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -507,11 +502,11 @@ ignored. If 3 floats cannot be found, ValueError is raised.</p>
 
 
 
-<h2 id="monocle_portal.BallEntity" class="doc doc-heading">
-            <code>BallEntity</code>
+<h3 id="monocle_portal.BallEntity" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>BallEntity</code>
 
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -591,11 +586,11 @@ balls, just like cows in physics.</p>
 
 
 
-<h2 id="monocle_portal.Portal" class="doc doc-heading">
-            <code>Portal</code>
+<h3 id="monocle_portal.Portal" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Portal</code>
 
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -669,11 +664,11 @@ balls, just like cows in physics.</p>
 
 
 
-<h2 id="monocle_portal.PortalPair" class="doc doc-heading">
-            <code>PortalPair</code>
+<h3 id="monocle_portal.PortalPair" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>PortalPair</code>
 
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -699,7 +694,7 @@ make a huge difference for VAG.</p>
         <ul class="first simple">
             <li>
               <b><code>blue</code></b>
-                  (<code><a class="autorefs autorefs-internal" title="Portal (monocle_portal.chain.Portal)" href="#monocle_portal.Portal">Portal</a></code>)
+                  (<code><a class="autorefs autorefs-internal" title="            Portal (monocle_portal.chain.Portal)" href="#monocle_portal.Portal">Portal</a></code>)
               –
               <div class="doc-md-description">
                 <p>The blue portal.</p>
@@ -707,7 +702,7 @@ make a huge difference for VAG.</p>
             </li>
             <li>
               <b><code>orange</code></b>
-                  (<code><a class="autorefs autorefs-internal" title="Portal (monocle_portal.chain.Portal)" href="#monocle_portal.Portal">Portal</a></code>)
+                  (<code><a class="autorefs autorefs-internal" title="            Portal (monocle_portal.chain.Portal)" href="#monocle_portal.Portal">Portal</a></code>)
               –
               <div class="doc-md-description">
                 <p>The orange portal.</p>
@@ -715,7 +710,7 @@ make a huge difference for VAG.</p>
             </li>
             <li>
               <b><code>last_placed</code></b>
-                  (<code><a class="autorefs autorefs-internal" title="Color (monocle_portal.chain.Color)" href="#monocle_portal.Color">Color</a></code>)
+                  (<code><a class="autorefs autorefs-internal" title="            Color (monocle_portal.chain.Color)" href="#monocle_portal.Color">Color</a></code>)
               –
               <div class="doc-md-description">
                 <p>The last portal that was updated. This could mean:</p>
@@ -749,15 +744,15 @@ make a huge difference for VAG.</p>
 
 
 
-
+<h4 id="monocle_portal.PortalPair-functions">Methods:</h4>
 
 <div class="doc doc-object doc-function">
 
 
-<h3 id="monocle_portal.PortalPair.new_location_cmd" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">new_location_cmd</span><span class="p">()</span></code>
+<h5 id="monocle_portal.PortalPair.new_location_cmd" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">new_location_cmd</span><span class="p">()</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -812,11 +807,11 @@ make a huge difference for VAG.</p>
 
 
 
-<h2 id="monocle_portal.RecordFlags" class="doc doc-heading">
-            <code>RecordFlags</code>
+<h3 id="monocle_portal.RecordFlags" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>RecordFlags</code>
 
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -841,16 +836,16 @@ make a huge difference for VAG.</p>
 
 
 
-
+<h4 id="monocle_portal.RecordFlags-attributes"></h4>
 
 <div class="doc doc-object doc-attribute">
 
 
 
-<h3 id="monocle_portal.RecordFlags.ENTITY" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">ENTITY</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">0</span></code>
+<h5 id="monocle_portal.RecordFlags.ENTITY" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">ENTITY</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">0</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -865,10 +860,10 @@ make a huge difference for VAG.</p>
 
 
 
-<h3 id="monocle_portal.RecordFlags.PORTAL_PLANE_DIFFS" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">PORTAL_PLANE_DIFFS</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">1</span></code>
+<h5 id="monocle_portal.RecordFlags.PORTAL_PLANE_DIFFS" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">PORTAL_PLANE_DIFFS</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">1</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -883,10 +878,10 @@ make a huge difference for VAG.</p>
 
 
 
-<h3 id="monocle_portal.RecordFlags.TELEPORT_DIRECTIONS" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">TELEPORT_DIRECTIONS</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">2</span></code>
+<h5 id="monocle_portal.RecordFlags.TELEPORT_DIRECTIONS" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">TELEPORT_DIRECTIONS</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">2</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -901,10 +896,10 @@ make a huge difference for VAG.</p>
 
 
 
-<h3 id="monocle_portal.RecordFlags.MINI_DUMP" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">MINI_DUMP</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">100</span></code>
+<h5 id="monocle_portal.RecordFlags.MINI_DUMP" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">MINI_DUMP</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">100</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -919,10 +914,10 @@ make a huge difference for VAG.</p>
 
 
 
-<h3 id="monocle_portal.RecordFlags.FLOWCHART_DUMP" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">FLOWCHART_DUMP</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">101</span></code>
+<h5 id="monocle_portal.RecordFlags.FLOWCHART_DUMP" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">FLOWCHART_DUMP</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">101</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -937,10 +932,10 @@ make a huge difference for VAG.</p>
 
 
 
-<h3 id="monocle_portal.RecordFlags.PRECISION_DUMP" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">PRECISION_DUMP</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">102</span></code>
+<h5 id="monocle_portal.RecordFlags.PRECISION_DUMP" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">PRECISION_DUMP</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">102</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -952,15 +947,15 @@ make a huge difference for VAG.</p>
 </div>
 
 
-
+<h4 id="monocle_portal.RecordFlags-functions">Methods:</h4>
 
 <div class="doc doc-object doc-function">
 
 
-<h3 id="monocle_portal.RecordFlags.ALL" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">ALL</span><span class="p">()</span></code>
+<h5 id="monocle_portal.RecordFlags.ALL" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">ALL</span><span class="p">()</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -985,11 +980,11 @@ make a huge difference for VAG.</p>
 
 
 
-<h2 id="monocle_portal.Color" class="doc doc-heading">
-            <code>Color</code>
+<h3 id="monocle_portal.Color" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Color</code>
 
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -1013,16 +1008,16 @@ make a huge difference for VAG.</p>
 
 
 
-
+<h4 id="monocle_portal.Color-attributes"></h4>
 
 <div class="doc doc-object doc-attribute">
 
 
 
-<h3 id="monocle_portal.Color.BLUE" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">BLUE</span> <span class="o">=</span> <span class="mi">1</span></code>
+<h5 id="monocle_portal.Color.BLUE" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">BLUE</span> <span class="o">=</span> <span class="mi">1</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -1037,10 +1032,10 @@ make a huge difference for VAG.</p>
 
 
 
-<h3 id="monocle_portal.Color.ORANGE" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">ORANGE</span> <span class="o">=</span> <span class="mi">2</span></code>
+<h5 id="monocle_portal.Color.ORANGE" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">ORANGE</span> <span class="o">=</span> <span class="mi">2</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -1067,11 +1062,11 @@ make a huge difference for VAG.</p>
 
 
 
-<h2 id="monocle_portal.GameVersion" class="doc doc-heading">
-            <code>GameVersion</code>
+<h3 id="monocle_portal.GameVersion" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>GameVersion</code>
 
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -1102,16 +1097,16 @@ which behaves differently.</p>
 
 
 
-
+<h4 id="monocle_portal.GameVersion-attributes"></h4>
 
 <div class="doc doc-object doc-attribute">
 
 
 
-<h3 id="monocle_portal.GameVersion.V_5135" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">V_5135</span> <span class="o">=</span> <span class="mi">5135</span></code>
+<h5 id="monocle_portal.GameVersion.V_5135" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">V_5135</span> <span class="o">=</span> <span class="mi">5135</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -1126,10 +1121,10 @@ which behaves differently.</p>
 
 
 
-<h3 id="monocle_portal.GameVersion.V_9862575" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">V_9862575</span> <span class="o">=</span> <span class="mi">9862575</span></code>
+<h5 id="monocle_portal.GameVersion.V_9862575" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">V_9862575</span> <span class="o">=</span> <span class="mi">9862575</span></code>
 
-</h3>
+</h5>
 
 
     <div class="doc doc-contents ">
@@ -1156,11 +1151,11 @@ which behaves differently.</p>
 
 
 
-<h2 id="monocle_portal.ChainOptions" class="doc doc-heading">
-            <code>ChainOptions</code>
+<h3 id="monocle_portal.ChainOptions" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ChainOptions</code>
 
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -1182,7 +1177,7 @@ which behaves differently.</p>
         <ul class="first simple">
             <li>
               <b><code>game_version</code></b>
-                  (<code><a class="autorefs autorefs-internal" title="GameVersion (monocle_portal.chain.GameVersion)" href="#monocle_portal.GameVersion">GameVersion</a></code>)
+                  (<code><a class="autorefs autorefs-internal" title="            GameVersion (monocle_portal.chain.GameVersion)" href="#monocle_portal.GameVersion">GameVersion</a></code>)
               –
               <div class="doc-md-description">
                 <p>The game version to simulate the chain for.</p>
@@ -1201,7 +1196,7 @@ the first entity in ChainResult.entities will be this projected entity.</p>
             </li>
             <li>
               <b><code>entry_portal</code></b>
-                  (<code><a class="autorefs autorefs-internal" title="Color (monocle_portal.chain.Color)" href="#monocle_portal.Color">Color</a> | None</code>)
+                  (<code><a class="autorefs autorefs-internal" title="            Color (monocle_portal.chain.Color)" href="#monocle_portal.Color">Color</a> | None</code>)
               –
               <div class="doc-md-description">
                 <p>The first portal to touch the entity. If
@@ -1286,11 +1281,11 @@ simulated by both portals.</p>
 
 
 
-<h2 id="monocle_portal.ChainResult" class="doc doc-heading">
-            <code>ChainResult</code>
+<h3 id="monocle_portal.ChainResult" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ChainResult</code>
 
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -1346,7 +1341,7 @@ Common values include:</p>
             </li>
             <li>
               <b><code>final_entity</code></b>
-                  (<code><a class="autorefs autorefs-internal" title="Entity (monocle_portal.chain.Entity)" href="#monocle_portal.Entity">Entity</a></code>)
+                  (<code><a class="autorefs autorefs-internal" title="            Entity (monocle_portal.chain.Entity)" href="#monocle_portal.Entity">Entity</a></code>)
               –
               <div class="doc-md-description">
                 <p>The final position of the entity after all teleports.</p>
@@ -1354,7 +1349,7 @@ Common values include:</p>
             </li>
             <li>
               <b><code>entities</code></b>
-                  (<code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="Entity (monocle_portal.chain.Entity)" href="#monocle_portal.Entity">Entity</a>, ...] | None</code>)
+                  (<code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="            Entity (monocle_portal.chain.Entity)" href="#monocle_portal.Entity">Entity</a>, ...] | None</code>)
               –
               <div class="doc-md-description">
                 <p>If <code>ChainOptions.record_flags</code> has
@@ -1364,7 +1359,7 @@ entity after each teleport. Has 'total_teleports + 1' elements.</p>
             </li>
             <li>
               <b><code>portal_plane_diffs</code></b>
-                  (<code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="PointToPortalUlpDist (monocle_portal.chain.PointToPortalUlpDist)" href="#monocle_portal.PointToPortalUlpDist">PointToPortalUlpDist</a> | None, ...] | None</code>)
+                  (<code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="            PointToPortalUlpDist (monocle_portal.chain.PointToPortalUlpDist)" href="#monocle_portal.PointToPortalUlpDist">PointToPortalUlpDist</a> | None, ...] | None</code>)
               –
               <div class="doc-md-description">
                 <p>If
@@ -1376,7 +1371,7 @@ otherwise the plane diff is None. Has 'total_teleports + 1' elements.</p>
             </li>
             <li>
               <b><code>teleport_directions</code></b>
-                  (<code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="Color (monocle_portal.chain.Color)" href="#monocle_portal.Color">Color</a>, ...] | None</code>)
+                  (<code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="            Color (monocle_portal.chain.Color)" href="#monocle_portal.Color">Color</a>, ...] | None</code>)
               –
               <div class="doc-md-description">
                 <p>If <code>ChainOptions.record_flags</code>
@@ -1469,11 +1464,11 @@ to calculate new entity position, etc).</p>
 
 
 
-<h2 id="monocle_portal.PointToPortalUlpDist" class="doc doc-heading">
-            <code>PointToPortalUlpDist</code>
+<h3 id="monocle_portal.PointToPortalUlpDist" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>PointToPortalUlpDist</code>
 
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -1557,15 +1552,15 @@ dimension along the portal's greatest normal component.</p>
 
 
 </div>
-
+<h2 id="monocle_portal-functions">Functions:</h2>
 
 <div class="doc doc-object doc-function">
 
 
-<h2 id="monocle_portal.generate_chain" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">generate_chain</span><span class="p">(</span><span class="n">portal_pair</span><span class="p">,</span> <span class="n">entity</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+<h3 id="monocle_portal.generate_chain" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">generate_chain</span><span class="p">(</span><span class="n">portal_pair</span><span class="p">,</span> <span class="n">entity</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">
@@ -1596,7 +1591,7 @@ recommended to pass in all positions &amp; angles as float32 arrays.</p>
         <ul class="first simple">
             <li>
               <b><code>portal_pair</code></b>
-                  (<code><a class="autorefs autorefs-internal" title="PortalPair (monocle_portal.chain.PortalPair)" href="#monocle_portal.PortalPair">PortalPair</a></code>)
+                  (<code><a class="autorefs autorefs-internal" title="            PortalPair (monocle_portal.chain.PortalPair)" href="#monocle_portal.PortalPair">PortalPair</a></code>)
               –
               <div class="doc-md-description">
                 <p>The two linked portals doing the teleports.</p>
@@ -1604,7 +1599,7 @@ recommended to pass in all positions &amp; angles as float32 arrays.</p>
             </li>
             <li>
               <b><code>entity</code></b>
-                  (<code><a class="autorefs autorefs-internal" title="Entity (monocle_portal.chain.Entity)" href="#monocle_portal.Entity">Entity</a></code>)
+                  (<code><a class="autorefs autorefs-internal" title="            Entity (monocle_portal.chain.Entity)" href="#monocle_portal.Entity">Entity</a></code>)
               –
               <div class="doc-md-description">
                 <p>The entity being teleported.</p>
@@ -1612,7 +1607,7 @@ recommended to pass in all positions &amp; angles as float32 arrays.</p>
             </li>
             <li>
               <b><code>options</code></b>
-                  (<code><a class="autorefs autorefs-internal" title="ChainOptions (monocle_portal.chain.ChainOptions)" href="#monocle_portal.ChainOptions">ChainOptions</a> | None</code>, default:
+                  (<code><a class="autorefs autorefs-internal" title="            ChainOptions (monocle_portal.chain.ChainOptions)" href="#monocle_portal.ChainOptions">ChainOptions</a> | None</code>, default:
                       <code>None</code>
 )
               –
@@ -1639,7 +1634,7 @@ teleporting from the closest portal.</p>
       <td class="field-body">
         <ul class="first simple">
             <li>
-                  <code><a class="autorefs autorefs-internal" title="ChainResult (monocle_portal.chain.ChainResult)" href="#monocle_portal.ChainResult">ChainResult</a></code>
+                  <code><a class="autorefs autorefs-internal" title="            ChainResult (monocle_portal.chain.ChainResult)" href="#monocle_portal.ChainResult">ChainResult</a></code>
               –
               <div class="doc-md-description">
                 <p>Detailed information about the final entity and chain state, as well as
@@ -1659,10 +1654,10 @@ intermediate steps depending on the options.</p>
 <div class="doc doc-object doc-function">
 
 
-<h2 id="monocle_portal.angle_matrix" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">angle_matrix</span><span class="p">(</span><span class="n">angles</span><span class="p">)</span></code>
+<h3 id="monocle_portal.angle_matrix" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">angle_matrix</span><span class="p">(</span><span class="n">angles</span><span class="p">)</span></code>
 
-</h2>
+</h3>
 
 
     <div class="doc doc-contents ">

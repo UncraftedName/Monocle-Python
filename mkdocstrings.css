@@ -1,0 +1,15 @@
+.doc-symbol-attribute::after {
+    content: "attribute";
+}
+
+.doc-symbol-class::after {
+    content: "class";
+}
+
+.doc-symbol-function::after {
+    content: "function";
+}
+
+.doc-symbol-module::after {
+    content: "module";
+}

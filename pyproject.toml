@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "monocle-portal"
-version = "2.2.2rc4"  # match monocle_lib version with an additional python version
+version = "2.2.2"  # match monocle_lib version with an additional python version
 description = "A wrapper of the C++ angle glitch library \"monocle\""
 license = "MIT"
 license-files = ["LICENSE"]

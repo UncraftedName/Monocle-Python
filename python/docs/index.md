@@ -9,7 +9,7 @@ days of trial and error can now be done in minutes or seconds!
 
 You can install this library it with pip:
 ```ps
-python -m pip install monocle_portal
+python -m pip install monocle-portal
 ```
 
 Check out the [Example Usage](./example_usage.md) and [API Reference](./api.md) next.

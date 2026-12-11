@@ -13,3 +13,11 @@
 .doc-symbol-module::after {
     content: "module";
 }
+
+.doc-symbol-method::after {
+    content: "method";
+}
+
+.doc-symbol-type_alias::after {
+    content: "type alias";
+}

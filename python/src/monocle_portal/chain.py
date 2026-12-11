@@ -125,9 +125,11 @@ class PointToPortalUlpDist:
     *or* behind the portal plane. The point is always nudged only in a single
     dimension along the portal's greatest normal component.
 
+    ```
     v behind v         v in front v
-    1        0 |->     1         2
-               ^ portal plane
+    1        0 |->     1          2
+               ^ portal plane (facing to the right)
+    ```
 
     Attributes:
         n_ulps (int): Distance in ulps.
@@ -188,10 +190,13 @@ class RecordFlags(enum.IntFlag):
 class Color(enum.IntEnum):
     """Represents a portal color."""
 
-    # Note: these must be 1 and 2 exactly.
+    # Note: these must be 1 and 2 exactly to match the binding code.
 
     BLUE = 1
+    """A blue portal."""
+
     ORANGE = 2
+    """An orange portal."""
 
 
 class GameVersion(enum.IntEnum):
@@ -205,8 +210,12 @@ class GameVersion(enum.IntEnum):
     to be expandable in the future should we ever discover a third version
     which behaves differently.
     """
+
     V_5135 = 5135
+    """An 'unpack-like' version."""
+
     V_9862575 = 9862575
+    """A 'steampipe-like' version."""
 
 
 @dataclass
@@ -274,10 +283,12 @@ class PortalPair:
         blue (Portal): The blue portal.
         orange (Portal): The orange portal.
         last_placed (Color): The last portal that was updated. This could mean:
+            ```
             - Last shot with the portal gun (even if the position was not changed).
             - The portal was inactive, then was shot somewhere else.
             - The portal was last moved by a scripted game event.
             - A save was loaded and the portal had a higher entity index than the linked one
+            ```
     """
     blue: Portal
     orange: Portal
@@ -287,10 +298,12 @@ class PortalPair:
         """Returns a string that can be used to set the positions of the portals.
 
         To use this, you must first name your portals:
-        - Enable the "picker" command in-game.
+        ```
+        - Enable the `picker` command in-game.
         - Look at the blue portal bubble.
-        - Run the command "ent_fire blue".
+        - Run the command `ent_fire blue`.
         - Do the same for the orange portal.
+        ```
 
         This command also takes the order of the portals into account.
 
@@ -322,45 +335,47 @@ class ChainResult:
             the exit portal as -1, and sum up the total, we end up with a
             single number that represents the final position of the entity.
             Common values include:
+            ```
             - +1 is a normal teleport.
             - -1 is a normal angle glitch.
             - 0 would be e.g. getting stuck in the wall portal in 05 unable to move
             - anything else is a more exotic angle glitch
+            ```
 
         final_entity (Entity): The final position of the entity after all teleports.
 
-        entities (tuple[Entity, ...] | None): If ChainOptions.record_flags has
-            the ENTITY flag, this has the initial entity and each intermediate
+        entities (tuple[Entity, ...] | None): If `ChainOptions.record_flags` has
+            the `ENTITY` flag, this has the initial entity and each intermediate
             entity after each teleport. Has 'total_teleports + 1' elements.
 
         portal_plane_diffs (tuple[PointToPortalUlpDist | None, ...] | None): If
-            ChainOptions.record_flags has the PORTAL_PLANE_DIFFS flag, this has
+            `ChainOptions.record_flags` has the `PORTAL_PLANE_DIFFS` flag, this has
             the distance to nearby portals. This is only applicable when the
             cumulative teleport is 0 or 1 (at entry or exit, respectively),
             otherwise the plane diff is None. Has 'total_teleports + 1' elements.
 
-        teleport_directions (tuple[Color, ...] | None): If ChainOptions.record_flags
+        teleport_directions (tuple[Color, ...] | None): If `ChainOptions.record_flags`
             has the TELEPORT_DIRECTIONS flag, has a list of all portals that
             did each teleport. Has 'total_teleports' elements.
 
-        mini_dump (str | None): If ChainOptions.record_flags has the MINI_DUMP
+        mini_dump (str | None): If `ChainOptions.record_flags` has the `MINI_DUMP`
             flag, this has a string that can be printed to stdout that visually
             shows the teleports that happened in the chain.
 
-        flowchart_dump (str | None): If ChainOptions.record_flags has the
-            FLOWCHART_DUMP flag, this has a string dump that can be exported to
+        flowchart_dump (str | None): If `ChainOptions.record_flags` has the
+            `FLOWCHART_DUMP` flag, this has a string dump that can be exported to
             a graphviz (.gv) file. This flowchart is a compact representation of
             every portal Touch() call as well as the teleport queue.
 
-        precision_dump (str | None): If ChainOptions.record_flags has the
-            PRECISION_DUMP flag, this has a string dump that can be exported to
+        precision_dump (str | None): If `ChainOptions.record_flags` has the
+            `PRECISION_DUMP` flag, this has a string dump that can be exported to
             a csv file. This file contains the exact floating point values of
             all relevant fields that were involved in the chain. The same
             process is repeated using doubles (treating this as the ground
             truth), and an error is shown for the float vs double values.
 
         precision_dump_as_graphviz (str | None): If a precision_dump was made,
-            this converts that dump to a graphviz format which shows the float,
+            this returns that dump as a graphviz format which shows the float,
             double, and error values for all relevant fields that were involved
             in the chain. It also shows a dependency of the fields (portal
             angles used to calculate teleport matrix, teleport matrix is used
@@ -379,7 +394,6 @@ class ChainResult:
 
     @property
     def precision_dump_as_graphviz(self) -> str | None:
-        """"""
         if self.precision_dump is None:
             return None
         try:
@@ -407,20 +421,20 @@ def generate_chain(
 
     This function is meant to simulate portal teleport code *exactly* down to
     floating-point precision. All float-like arrays accept any float sequence
-    but are eventually convert to float32 to copy game code. All returned
+    but are eventually converted to float32 to copy game code. All returned
     positions are also returned as numpy float32 arrays. For this reason, it is
     recommended to pass in all positions & angles as float32 arrays.
 
     Args:
-        - portal_pair: The two linked portals doing the teleports.
-        - entity: The entity being teleported.
-        - options: Additional options for chain generation. If none are given,
+        portal_pair: The two linked portals doing the teleports.
+        entity: The entity being teleported.
+        options: Additional options for chain generation. If none are given,
             the default options are used and the entity is assumed to be
             teleporting from the closest portal.
 
     Returns:
         Detailed information about the final entity and chain state, as well as
-        intermediate steps depending on the options.
+            intermediate steps depending on the options.
     """
     if options is None:
         options = ChainOptions()

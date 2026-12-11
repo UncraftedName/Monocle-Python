@@ -1,0 +1,35 @@
+site_name: Monocle Portal
+site_description: A wrapper of the C++ angle glitch library "monocle"
+repo_url: https://github.com/UncraftedName/Monocle-Python
+repo_name: Monocle-Python
+docs_dir: python/docs
+edit_uri: blob/master/python/docs/
+
+# I tried using other themes and options but there are some weird issues in the generated TOC & headings
+theme:
+  name: readthedocs
+
+plugins:
+  - search
+  - mkdocstrings:
+      locale: en
+      handlers:
+        python:
+          paths: [python/src]
+          options:
+            show_labels: false
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            group_by_category: false
+            show_category_heading: true
+            show_bases: false
+            docstring_style: google
+            show_source: false
+            show_root_heading: true
+            members_order: source
+
+extra_css:
+  - mkdocstrings.css
+
+nav:
+  - Home: index.md

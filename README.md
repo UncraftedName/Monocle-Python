@@ -5,7 +5,7 @@ A python module that wraps the [Monocle angle glitch library](https://github.com
 
 To compile the module yourself:
 
-1. Set up a virtual python environment.
+1. Set up a virtual python environment using python 3.12 or later.
 ```ps
 python -m venv .venv
 ```

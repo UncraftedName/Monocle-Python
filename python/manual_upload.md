@@ -35,4 +35,4 @@ If you get funny numpy or pandas errors (that are just missing modules), try upd
 
 ## Docs
 
-Install `mkdocs` & `mkdocstrings[python]` with pip. Run `mkdocs serve` in the root directory.
+Install `mkdocs` & `mkdocstrings[python]` with pip. Run `mkdocs serve` in the root directory. To upload the new docs to github pages, run `mkdocs gh-deploy`.

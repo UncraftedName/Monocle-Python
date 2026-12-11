@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "monocle-portal"
-version = "2.2.2rc3"  # match monocle_lib version with an additional python version
+version = "2.2.2rc4"  # match monocle_lib version with an additional python version
 description = "A wrapper of the C++ angle glitch library \"monocle\""
 license = "MIT"
 license-files = ["LICENSE"]
@@ -21,6 +21,7 @@ classifiers = [
 	"Intended Audience :: Developers",
 	"Topic :: Games/Entertainment",
 ]
+readme = "python/docs/example_usage.md"
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
@@ -28,7 +29,8 @@ pandas = ["pandas"]
 docs = ["mkdocs", "mkdocstrings[python]"]
 
 [project.urls]
-source = "https://github.com/UncraftedName/Monocle-Python"
+Source = "https://github.com/UncraftedName/Monocle-Python"
+Documentation = "https://uncraftedname.github.io/Monocle-Python/"
 
 [tool.scikit-build]
 wheel.packages = ["python/src/monocle_portal"]

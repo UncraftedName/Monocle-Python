@@ -17,8 +17,8 @@ jobs:
       - name: setup python
         uses: actions/setup-python@v7
         with:
-         python-version: "3.12"
-         architecture: "x64"
+          python-version: "3.12"
+          architecture: "x64"
 
       - name: create virtual env
         run: python -m venv .venv

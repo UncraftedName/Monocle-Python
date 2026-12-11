@@ -1,6 +1,8 @@
 # Monocle-Python
 A python module that wraps the [Monocle angle glitch library](https://github.com/UncraftedName/Monocle).
 
+Documentation can be found [here](https://uncraftedname.github.io/Monocle-Python/).
+
 ## Development
 
 To compile the module yourself:

@@ -33,3 +33,5 @@ extra_css:
 
 nav:
   - Home: index.md
+  - Example Usage: example_usage.md
+  - API: api.md

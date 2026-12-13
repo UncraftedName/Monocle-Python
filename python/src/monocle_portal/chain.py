@@ -24,8 +24,8 @@ PLAYER_CROUCH_HEIGHT = 36
 """The full crouch height in Portal 1."""
 
 
+# we use this as a base class but for docs & type hinting it's nicer to write out PlayerEntity | BallEntity
 class Entity(abc.ABC):
-    """Represents a player or a ball."""
     @abc.abstractmethod
     def get_center(self) -> np.typing.NDArray[np.float32]:
         pass
@@ -48,17 +48,17 @@ class PlayerEntity(Entity):
 
     @classmethod
     def from_str(cls, s: str, /, *, crouched: bool) -> typing.Self:
-        """Create a new player from e.g. a setpos command.
+        """Create a new [PlayerEntity][monocle_portal.PlayerEntity] from e.g. a setpos command.
 
         Only the first 3 floats in the string are extracted, everything else is
-        ignored. If 3 floats cannot be found, ValueError is raised.
+        ignored.
 
         Args:
             s (str): The string to parse the player's origin from.
             crouched (bool): True if the player is crouched.
 
         Returns:
-            A new PlayerEntity.
+            A new [PlayerEntity][monocle_portal.PlayerEntity].
 
         Raises:
             ValueError: If 3 floats cannot be extracted.
@@ -81,6 +81,7 @@ class PlayerEntity(Entity):
         return f"setpos {self.origin[0]:.9g} {self.origin[1]:.9g} {self.origin[2]:.9g}"
 
     def get_center(self) -> np.typing.NDArray[np.float32]:
+        """Returns the center of the player's bounding box."""
         height = PLAYER_CROUCH_HEIGHT if self.crouched else PLAYER_STAND_HEIGHT
         return np.float32((self.origin[0], self.origin[1], self.origin[2] + height * 0.5))
 
@@ -95,11 +96,11 @@ class BallEntity(Entity):
     """A non-player ball entity.
 
     Some angle glitches will behave differently for players vs all other
-    entities. For example, LAG/AAG only works on players, and exotic teleports
-    chains may depend on where the entity touches the portal's holes. In
-    general, the exact behavior may depend on the exact entity shape (i.e. its
-    mesh). We simplify this behavior and approximate all non-player entities as
-    balls, just like cows in physics.
+    entities. For example, large and acute angle glitches only work on players,
+    and exotic teleport chains may depend on where the entity touches the
+    portal's holes. In general, the exact behavior may depend on the exact
+    entity shape (i.e. its mesh). We simplify this behavior and approximate all
+    non-player entities as balls, just like cows in physics.
 
     Attributes:
         center (ArrayLike): The center of the ball.
@@ -109,6 +110,7 @@ class BallEntity(Entity):
     radius: float_like
 
     def get_center(self) -> np.typing.NDArray[np.float32]:
+        """Returns the ball center."""
         return np.float32(self.center)
 
     def __eq__(self, o):
@@ -122,7 +124,7 @@ class PointToPortalUlpDist:
     """A distance from a point to a portal plane in float ulps.
 
     The number of ulps is always positive and can represent a point in front of
-    *or* behind the portal plane. The point is always nudged only in a single
+    *or* behind the portal plane. The distance is measured in a single
     dimension along the portal's greatest normal component.
 
     ```
@@ -133,8 +135,8 @@ class PointToPortalUlpDist:
 
     Attributes:
         n_ulps (int): Distance in ulps.
-        axis (int): Which axis the point was nudge on (x=0,y=1,z=2) along the portal normal.
-        point_was_behind_portal (bool): If ShouldTeleport was initially true.
+        axis (int): Which axis the distance is measured on (x=0,y=1,z=2) along the portal normal.
+        point_was_behind_portal (bool): If CProp_Portal::ShouldTeleport was initially true.
     """
     n_ulps: int
     axis: int
@@ -144,7 +146,8 @@ class PointToPortalUlpDist:
 class RecordFlags(enum.IntFlag):
     """Enables recording of various detailed information about a teleport chain.
 
-    For each of these flags, additional fields will be set in ChainResult.
+    For each of these flags, additional fields will be set in
+    [ChainResult][monocle_portal.ChainResult].
     """
 
     # These should match the C++ flags exactly!
@@ -153,9 +156,13 @@ class RecordFlags(enum.IntFlag):
     """Record the entity's position at the start and after each teleport."""
 
     PORTAL_PLANE_DIFFS = 1 << 1
-    """Record the distance from the entity (center) to the nearby portal plane."""
+    """Record the distance from the entity (center) to the nearby portal plane.
 
-    TELEPORT_DIRECTIONS = 1 << 2
+    This can be used to determine if the entity was behind each portal, and how
+    close the entity really needs to be to trigger an angle glitch.
+    """
+
+    TELEPORT_COLORS = 1 << 2
     """Record which portal did each teleport."""
 
     # The flags below don't exist in the monocle library or need special
@@ -202,20 +209,17 @@ class Color(enum.IntEnum):
 class GameVersion(enum.IntEnum):
     """The portal game version.
 
-    The game versions must not match exactly. As far as I have tested, all
-    unpack versions and all steampipe versions behave the same, respectively.
-    The main difference comes down to floating point operations being done in
-    the x87 floating point stack vs the XMM registers. Nevertheless, the exact
-    floating point arithmetic was copied from versions listed here and is made
-    to be expandable in the future should we ever discover a third version
-    which behaves differently.
+    The main difference in behavior across game versions comes down to floating
+    point operations being done with the x87 floating point stack vs the XMM
+    registers. The assembly code was pulled from the values listed below, but
+    versions like 3420 and 4104 *should* have the same behavior as 5135.
     """
 
-    V_5135 = 5135
-    """An 'unpack-like' version."""
+    PRE_STEAMPIPE = 5135
+    """An unpack-like version (i.e. version 5135 or earlier)."""
 
-    V_9862575 = 9862575
-    """A 'steampipe-like' version."""
+    STEAMPIPE = 9862575
+    """A steampipe-like version."""
 
 
 @dataclass
@@ -227,8 +231,11 @@ class ChainOptions:
 
         project_to_first_portal (bool): If set, the entity will first be
             projected as close as possible behind the entry portal's plane
-            before any teleports are done. If record_flags has the ENTITY flag,
-            the first entity in ChainResult.entities will be this projected entity.
+            before any teleports are done. If record_flags has the
+            [Entity][monocle_portal.RecordFlags.ENTITY] flag, the first entity
+            in ChainResult.entities will be this projected entity. This is
+            useful to remove the need of manually placing the entity as close
+            to behind the portal as possible.
 
         entry_portal (Color | None): The first portal to touch the entity. If
             this is None, the portal closest to the entity will be used.
@@ -240,21 +247,22 @@ class ChainOptions:
         map_origin_empty (bool): True if the player would be in a passable
             space if they were at the map origin. For example, this would
             be True in 02/04 (assuming there isn't something placed at the
-            origin), but always False in 09/10. This mostly matters for chains
-            where the cumulative teleport count is 0.
+            origin), but always False in 09/10. This mostly matters for
+            teleport chains where the cumulative teleport count is 0.
 
-        record_flags (RecordFlag): Determine what is recorded about the chain.
-            See ChainResult for more details.
+        record_flags (RecordFlag): Determine what is recorded about the
+            teleport chain. See [ChainResult][monocle_portal.ChainResult] for
+            more details.
 
         max_teleports (int): The maximum total number of teleports that are
             simulated by both portals.
     """
-    game_version: GameVersion | int = GameVersion.V_5135
+    game_version: GameVersion | int = GameVersion.PRE_STEAMPIPE
     project_to_first_portal: bool = False
     entry_portal: Color | None = None
     entity_owned_by_entry_portal: bool = True
     map_origin_empty: bool = False
-    record_flags: RecordFlags = RecordFlags.ENTITY | RecordFlags.TELEPORT_DIRECTIONS | RecordFlags.PORTAL_PLANE_DIFFS
+    record_flags: RecordFlags = RecordFlags.ENTITY | RecordFlags.TELEPORT_COLORS | RecordFlags.PORTAL_PLANE_DIFFS
     max_teleports: int = 10
 
 
@@ -277,18 +285,19 @@ class PortalPair:
     Portals teleport entities with a so-called "teleport matrix". The way this
     is computed is that one portal computes it "from scratch" and the other
     takes the inverse matrix. This means that the last placed portal color *can
-    make a huge difference for VAG.
+    make a huge difference for vertical angle glitches.
 
     Attributes:
         blue (Portal): The blue portal.
+
         orange (Portal): The orange portal.
+
         last_placed (Color): The last portal that was updated. This could mean:
-            ```
+
             - Last shot with the portal gun (even if the position was not changed).
             - The portal was inactive, then was shot somewhere else.
             - The portal was last moved by a scripted game event.
-            - A save was loaded and the portal had a higher entity index than the linked one
-            ```
+            - A save was loaded and the portal had a higher entity index than the linked one.
     """
     blue: Portal
     orange: Portal
@@ -298,12 +307,11 @@ class PortalPair:
         """Returns a string that can be used to set the positions of the portals.
 
         To use this, you must first name your portals:
-        ```
+
         - Enable the `picker` command in-game.
         - Look at the blue portal bubble.
         - Run the command `ent_fire blue`.
         - Do the same for the orange portal.
-        ```
 
         This command also takes the order of the portals into account.
 
@@ -326,8 +334,8 @@ class ChainResult:
 
     Attributes:
         max_teleports_exceeded (bool): If True, the chain would have more than
-            ChainOptions.max_teleports, and the results are only accurate up to
-            that many teleports.
+            [max_teleports][monocle_portal.ChainOptions], then
+            the results are only accurate up to that many teleports.
 
         total_teleports (int): The total number of teleports done by either portal.
 
@@ -335,46 +343,57 @@ class ChainResult:
             the exit portal as -1, and sum up the total, we end up with a
             single number that represents the final position of the entity.
             Common values include:
-            ```
+
             - +1 is a normal teleport.
             - -1 is a normal angle glitch.
-            - 0 would be e.g. getting stuck in the wall portal in 05 unable to move
+            - 0 would be e.g. getting stuck in a wall portal in 05 unable to move
             - anything else is a more exotic angle glitch
-            ```
 
-        final_entity (Entity): The final position of the entity after all teleports.
+        final_entity (PlayerEntity | BallEntity): The final position of the
+            entity after all teleports.
 
-        entities (tuple[Entity, ...] | None): If `ChainOptions.record_flags` has
-            the `ENTITY` flag, this has the initial entity and each intermediate
-            entity after each teleport. Has 'total_teleports + 1' elements.
+        entities (tuple[PlayerEntity | BallEntity, ...] | None): If
+            [record_flags][monocle_portal.ChainOptions] has the
+            [ENTITY][monocle_portal.RecordFlags.ENTITY] flag,
+            this has the initial entity and each intermediate entity after each
+            teleport. Has `total_teleports + 1` elements.
 
         portal_plane_diffs (tuple[PointToPortalUlpDist | None, ...] | None): If
-            `ChainOptions.record_flags` has the `PORTAL_PLANE_DIFFS` flag, this has
-            the distance to nearby portals. This is only applicable when the
+            [record_flags][monocle_portal.ChainOptions] has the
+            [PORTAL_PLANE_DIFFS][monocle_portal.RecordFlags.PORTAL_PLANE_DIFFS] flag,
+            this has the distance to nearby portals. This is only applicable when the
             cumulative teleport is 0 or 1 (at entry or exit, respectively),
-            otherwise the plane diff is None. Has 'total_teleports + 1' elements.
+            otherwise the plane diff is None. Has `total_teleports + 1` elements.
 
-        teleport_directions (tuple[Color, ...] | None): If `ChainOptions.record_flags`
-            has the TELEPORT_DIRECTIONS flag, has a list of all portals that
-            did each teleport. Has 'total_teleports' elements.
+        teleport_colors (tuple[Color, ...] | None): If
+            [record_flags][monocle_portal.ChainOptions] has the
+            [TELEPORT_COLORS][monocle_portal.RecordFlags.TELEPORT_COLORS] flag,
+            this has a list of portals that did each teleport. Has
+            `total_teleports` elements.
 
-        mini_dump (str | None): If `ChainOptions.record_flags` has the `MINI_DUMP`
-            flag, this has a string that can be printed to stdout that visually
+        mini_dump (str | None): If
+            [record_flags][monocle_portal.ChainOptions] has the
+            [MINI_DUMP][monocle_portal.RecordFlags.MINI_DUMP] flag,
+            this has a string that can be printed to stdout that visually
             shows the teleports that happened in the chain.
 
-        flowchart_dump (str | None): If `ChainOptions.record_flags` has the
-            `FLOWCHART_DUMP` flag, this has a string dump that can be exported to
-            a graphviz (.gv) file. This flowchart is a compact representation of
-            every portal Touch() call as well as the teleport queue.
+        flowchart_dump (str | None): If
+            [record_flags][monocle_portal.ChainOptions] has the
+            [FLOWCHART_DUMP][monocle_portal.RecordFlags.FLOWCHART_DUMP] flag,
+            this has a string dump that can be exported to a graphviz (.gv)
+            file. This flowchart is a compact representation of every portal
+            Touch() call as well as the teleport queue.
 
-        precision_dump (str | None): If `ChainOptions.record_flags` has the
-            `PRECISION_DUMP` flag, this has a string dump that can be exported to
-            a csv file. This file contains the exact floating point values of
-            all relevant fields that were involved in the chain. The same
-            process is repeated using doubles (treating this as the ground
-            truth), and an error is shown for the float vs double values.
+        precision_dump (str | None): If
+            [record_flags][monocle_portal.ChainOptions] has the
+            [PRECISION_DUMP][monocle_portal.RecordFlags.PRECISION_DUMP] flag,
+            this has a string dump that can be exported to a csv file. This
+            file contains the exact floating point values of all relevant
+            fields that were involved in the chain. The same process is
+            repeated using doubles (treating this as the ground truth), and an
+            error is shown for the float vs double values.
 
-        precision_dump_as_graphviz (str | None): If a precision_dump was made,
+        precision_dump_as_graphviz (str | None): If a `precision_dump` was made,
             this returns that dump as a graphviz format which shows the float,
             double, and error values for all relevant fields that were involved
             in the chain. It also shows a dependency of the fields (portal
@@ -384,10 +403,10 @@ class ChainResult:
     max_teleports_exceeded: bool
     total_teleports: int
     cumulative_teleports: int
-    final_entity: Entity
-    entities: tuple[Entity, ...] | None = field(repr=False)
+    final_entity: PlayerEntity | BallEntity
+    entities: tuple[PlayerEntity | BallEntity, ...] | None = field(repr=False)
     portal_plane_diffs: tuple[PointToPortalUlpDist | None, ...] | None = field(repr=False)
-    teleport_directions: tuple[Color, ...] | None = field(repr=False)
+    teleport_colors: tuple[Color, ...] | None = field(repr=False)
     mini_dump: str | None = field(repr=False)
     flowchart_dump: str | None = field(repr=False)
     precision_dump: str | None = field(repr=False)
@@ -406,9 +425,9 @@ class ChainResult:
 
 
 def generate_chain(
-        portal_pair: PortalPair,
-        entity: Entity,
-        options: ChainOptions | None = None,
+    portal_pair: PortalPair,
+    entity: PlayerEntity | BallEntity,
+    options: ChainOptions | None = None,
 ) -> ChainResult:
     """Computes the sequence of teleports that would happen to an entity.
 
@@ -416,11 +435,11 @@ def generate_chain(
     tick. This function iterates through that process (up to a maximum number
     of teleports), provides the final entity position, and possibly other more
     detailed information about the "teleport chain". The logic starts with the
-    assumption that the entry_portal's Touch() function was called with the
-    given entity, even if it is really far away.
+    assumption that the [entry_portal's][monocle_portal.ChainOptions] Touch()
+    function was called with the given entity, even if it is really far away.
 
-    This function is meant to simulate portal teleport code *exactly* down to
-    floating-point precision. All float-like arrays accept any float sequence
+    This function is meant to simulate portal teleports code *exactly* down to
+    floating-point precision. All float-like arrays fields accept any float sequence
     but are eventually converted to float32 to copy game code. All returned
     positions are also returned as numpy float32 arrays. For this reason, it is
     recommended to pass in all positions & angles as float32 arrays.

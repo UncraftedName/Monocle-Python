@@ -268,9 +268,8 @@ def test_angle_matrix():
     assert r == pytest.approx((0.0252013206, -0.747828066, -0.663414001), abs=1e-4)
     assert u == pytest.approx((0.870001912, -0.310468525, 0.383022189), abs=1e-4)
 
+
 # should return entity lists and such, but they should have length 0
-
-
 def test_empty_chain():
     pp = mon.PortalPair(
         blue=mon.Portal((0, 0, 0), (0, 0, 0)),
@@ -288,6 +287,18 @@ def test_empty_chain():
     assert len(res.entities) == 1
     assert res.teleport_colors == tuple()
     assert len(res.portal_plane_diffs) == 1
+
+
+def test_new_location_round_trip(sample_gen_params):
+    old_pp = sample_gen_params.pp
+    cmd = old_pp.new_location_cmd()
+    new_pp = mon.PortalPair.from_new_location_cmd(cmd)
+
+    assert old_pp.last_placed == new_pp.last_placed
+    np.testing.assert_equal(np.float32(old_pp.blue.pos), new_pp.blue.pos)
+    np.testing.assert_equal(np.float32(old_pp.blue.ang), new_pp.blue.ang)
+    np.testing.assert_equal(np.float32(old_pp.orange.pos), new_pp.orange.pos)
+    np.testing.assert_equal(np.float32(old_pp.orange.ang), new_pp.orange.ang)
 
 
 if __name__ == "__main__":

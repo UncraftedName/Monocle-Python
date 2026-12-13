@@ -17,6 +17,9 @@ FLOAT_PATTERN = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
 FLOAT_PATTERN3 = fr"^.*?({FLOAT_PATTERN})[^\d.eE+-]+?({FLOAT_PATTERN})[^\d.eE+-]+?({FLOAT_PATTERN}).*$"
 FLOAT_RE3 = re.compile(FLOAT_PATTERN3)
 
+NEW_LOCATION_ONE_PORTAL = fr'\s*ent_fire\s+"?(\S+)"?\s+newlocation\s+"\s*({FLOAT_PATTERN})\s+({FLOAT_PATTERN})\s+({FLOAT_PATTERN})\s+({FLOAT_PATTERN})\s+({FLOAT_PATTERN})\s+({FLOAT_PATTERN})\s*"\s*'
+NEW_LOCATION_RE = re.compile(fr'^{NEW_LOCATION_ONE_PORTAL};{NEW_LOCATION_ONE_PORTAL}$')
+
 PLAYER_STAND_HEIGHT = 72
 """The full player stand height in Portal 1."""
 
@@ -136,7 +139,7 @@ class PointToPortalUlpDist:
     Attributes:
         n_ulps (int): Distance in ulps.
         axis (int): Which axis the distance is measured on (x=0,y=1,z=2) along the portal normal.
-        point_was_behind_portal (bool): If CProp_Portal::ShouldTeleport was initially true.
+        point_was_behind_portal (bool): If `CProp_Portal::ShouldTeleport` was initially true.
     """
     n_ulps: int
     axis: int
@@ -310,7 +313,7 @@ class PortalPair:
 
         - Enable the `picker` command in-game.
         - Look at the blue portal bubble.
-        - Run the command `ent_fire blue`.
+        - Run the command `ent_setname blue`.
         - Do the same for the orange portal.
 
         This command also takes the order of the portals into account.
@@ -326,6 +329,39 @@ class PortalPair:
         os = _single_cmd(self.orange, "orange")
         p1s, p2s = (os, bs) if self.last_placed == Color.BLUE else (bs, os)
         return f"{p1s}; {p2s}"
+
+    @classmethod
+    def from_new_location_cmd(cls, cmd: str, blue_portal_name: str = "blue") -> typing.Self:
+        """Creates a [PortalPair][monocle_portal.PortalPair] from a newlocation command.
+
+        Args:
+            cmd (str): The newlocation command.
+
+            blue_portal_name (str): The name of the blue portal in the command.
+                The other portal is assumed to be orange.
+
+        Returns:
+            A new [PortalPair][monocle_portal.PortalPair] object.
+
+        Raises:
+            ValueError: If the command could not be parsed.
+        """
+        m = NEW_LOCATION_RE.match(cmd)
+        if m is None:
+            raise ValueError("Failed to parse newlocation command")
+        g = m.groups()
+        p1_is_blue = g[0] == blue_portal_name
+        p2_is_blue = g[7] == blue_portal_name
+        if not p1_is_blue and not p2_is_blue:
+            raise ValueError(
+                f"Neither portal is called '{blue_portal_name}' (found portals '{g[0]}' and '{g[7]}')")
+        p1 = Portal(np.float32(g[1:4]), np.float32(g[4:7]))
+        p2 = Portal(np.float32(g[8:11]), np.float32(g[11:14]))
+        return cls(
+            blue=p1 if p1_is_blue else p2,
+            orange=p2 if p1_is_blue else p1,
+            last_placed=Color.BLUE if p2_is_blue else Color.ORANGE,
+        )
 
 
 @dataclass

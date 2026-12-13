@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>API - Monocle Portal</title>
+    <title>API Reference - Monocle Portal</title>
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/theme_extra.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
@@ -14,7 +14,7 @@
     
       <script>
         // Current page data
-        var mkdocs_page_name = "API";
+        var mkdocs_page_name = "API Reference";
         var mkdocs_page_input_path = "api.md";
         var mkdocs_page_url = null;
       </script>
@@ -33,11 +33,7 @@
     <div class="wy-side-scroll">
       <div class="wy-side-nav-search">
           <a href=".." class="icon icon-home"> Monocle Portal
-        </a><div role="search">
-  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
-      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
-  </form>
-</div>
+        </a>
       </div>
 
       <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
@@ -50,10 +46,8 @@
                 </li>
               </ul>
               <ul class="current">
-                <li class="toctree-l1 current"><a class="reference internal current" href="#">API</a>
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">API Reference</a>
     <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.Entity"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Entity</a>
-    </li>
     <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.PlayerEntity"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PlayerEntity</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.PlayerEntity.from_str"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;from_str</a>
@@ -62,9 +56,15 @@
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.PlayerEntity.get_setpos_cmd"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_setpos_cmd</a>
     </li>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.PlayerEntity.get_center"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_center</a>
+    </li>
         </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.BallEntity"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BallEntity</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.BallEntity.get_center"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_center</a>
+    </li>
+        </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.Portal"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Portal</a>
     </li>
@@ -80,7 +80,7 @@
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.RecordFlags.PORTAL_PLANE_DIFFS"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;PORTAL_PLANE_DIFFS</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.RecordFlags.TELEPORT_DIRECTIONS"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;TELEPORT_DIRECTIONS</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.RecordFlags.TELEPORT_COLORS"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;TELEPORT_COLORS</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.RecordFlags.MINI_DUMP"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;MINI_DUMP</a>
     </li>
@@ -102,9 +102,9 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#monocle_portal.GameVersion"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;GameVersion</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.GameVersion.V_5135"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;V_5135</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.GameVersion.PRE_STEAMPIPE"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;PRE_STEAMPIPE</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.GameVersion.V_9862575"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;V_9862575</a>
+    <li class="toctree-l3"><a class="reference internal" href="#monocle_portal.GameVersion.STEAMPIPE"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;STEAMPIPE</a>
     </li>
         </ul>
     </li>
@@ -139,7 +139,7 @@
         <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
   <ul class="wy-breadcrumbs">
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
-      <li class="breadcrumb-item active">API</li>
+      <li class="breadcrumb-item active">API Reference</li>
     <li class="wy-breadcrumbs-aside">
           <a href="https://github.com/UncraftedName/Monocle-Python/blob/master/python/docs/api.md">Edit on Monocle-Python</a>
     </li>
@@ -182,50 +182,6 @@
 
 
 
-<h2 id="monocle_portal.Entity" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Entity</code>
-
-
-</h2>
-
-
-    <div class="doc doc-contents ">
-
-
-
-        <p>Represents a player or a ball.</p>
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-  </div>
-
-    </div>
-
-
-</div>
-
-
-
-
-
-
-<div class="doc doc-object doc-class">
-
-
-
 <h2 id="monocle_portal.PlayerEntity" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>PlayerEntity</code>
 
@@ -234,6 +190,8 @@
 
 
     <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="monocle_portal.chain.Entity">Entity</span></code></p>
 
 
 
@@ -299,9 +257,9 @@
 
     <div class="doc doc-contents ">
 
-        <p>Create a new player from e.g. a setpos command.</p>
+        <p>Create a new <a class="autorefs autorefs-internal" title="            PlayerEntity" href="#monocle_portal.PlayerEntity">PlayerEntity</a> from e.g. a setpos command.</p>
 <p>Only the first 3 floats in the string are extracted, everything else is
-ignored. If 3 floats cannot be found, ValueError is raised.</p>
+ignored.</p>
 
 
 <table class="field-list">
@@ -350,7 +308,7 @@ ignored. If 3 floats cannot be found, ValueError is raised.</p>
                   <code><span title="typing.Self">Self</span></code>
               –
               <div class="doc-md-description">
-                <p>A new PlayerEntity.</p>
+                <p>A new <a class="autorefs autorefs-internal" title="            PlayerEntity" href="#monocle_portal.PlayerEntity">PlayerEntity</a>.</p>
               </div>
             </li>
         </ul>
@@ -435,6 +393,29 @@ ignored. If 3 floats cannot be found, ValueError is raised.</p>
 
 
 
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="monocle_portal.PlayerEntity.get_center" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">get_center</span><span class="p">()</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns the center of the player's bounding box.</p>
+
+
+    </div>
+
+</div>
+
+
+
+
   </div>
 
     </div>
@@ -459,16 +440,18 @@ ignored. If 3 floats cannot be found, ValueError is raised.</p>
 
 
     <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="monocle_portal.chain.Entity">Entity</span></code></p>
 
 
 
         <p>A non-player ball entity.</p>
 <p>Some angle glitches will behave differently for players vs all other
-entities. For example, LAG/AAG only works on players, and exotic teleports
-chains may depend on where the entity touches the portal's holes. In
-general, the exact behavior may depend on the exact entity shape (i.e. its
-mesh). We simplify this behavior and approximate all non-player entities as
-balls, just like cows in physics.</p>
+entities. For example, large and acute angle glitches only work on players,
+and exotic teleport chains may depend on where the entity touches the
+portal's holes. In general, the exact behavior may depend on the exact
+entity shape (i.e. its mesh). We simplify this behavior and approximate all
+non-player entities as balls, just like cows in physics.</p>
 
 
 <table class="field-list">
@@ -513,6 +496,29 @@ balls, just like cows in physics.</p>
 
 <div class="doc doc-children">
 
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="monocle_portal.BallEntity.get_center" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">get_center</span><span class="p">()</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns the ball center.</p>
+
+
+    </div>
+
+</div>
 
 
 
@@ -624,7 +630,7 @@ balls, just like cows in physics.</p>
 <p>Portals teleport entities with a so-called "teleport matrix". The way this
 is computed is that one portal computes it "from scratch" and the other
 takes the inverse matrix. This means that the last placed portal color *can
-make a huge difference for VAG.</p>
+make a huge difference for vertical angle glitches.</p>
 
 
 <table class="field-list">
@@ -659,11 +665,12 @@ make a huge difference for VAG.</p>
               –
               <div class="doc-md-description">
                 <p>The last portal that was updated. This could mean:</p>
-<pre><code>- Last shot with the portal gun (even if the position was not changed).
-- The portal was inactive, then was shot somewhere else.
-- The portal was last moved by a scripted game event.
-- A save was loaded and the portal had a higher entity index than the linked one
-</code></pre>
+<ul>
+<li>Last shot with the portal gun (even if the position was not changed).</li>
+<li>The portal was inactive, then was shot somewhere else.</li>
+<li>The portal was last moved by a scripted game event.</li>
+<li>A save was loaded and the portal had a higher entity index than the linked one.</li>
+</ul>
               </div>
             </li>
         </ul>
@@ -701,11 +708,12 @@ make a huge difference for VAG.</p>
 
         <p>Returns a string that can be used to set the positions of the portals.</p>
 <p>To use this, you must first name your portals:</p>
-<pre><code>- Enable the `picker` command in-game.
-- Look at the blue portal bubble.
-- Run the command `ent_fire blue`.
-- Do the same for the orange portal.
-</code></pre>
+<ul>
+<li>Enable the <code>picker</code> command in-game.</li>
+<li>Look at the blue portal bubble.</li>
+<li>Run the command <code>ent_fire blue</code>.</li>
+<li>Do the same for the orange portal.</li>
+</ul>
 <p>This command also takes the order of the portals into account.</p>
 
 
@@ -763,11 +771,14 @@ make a huge difference for VAG.</p>
 
 
     <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="enum.IntFlag">IntFlag</span></code></p>
 
 
 
         <p>Enables recording of various detailed information about a teleport chain.</p>
-<p>For each of these flags, additional fields will be set in ChainResult.</p>
+<p>For each of these flags, additional fields will be set in
+<a class="autorefs autorefs-internal" title="            ChainResult" href="#monocle_portal.ChainResult">ChainResult</a>.</p>
 
 
 
@@ -822,6 +833,8 @@ make a huge difference for VAG.</p>
     <div class="doc doc-contents ">
 
         <p>Record the distance from the entity (center) to the nearby portal plane.</p>
+<p>This can be used to determine if the entity was behind each portal, and how
+close the entity really needs to be to trigger an angle glitch.</p>
 
     </div>
 
@@ -836,8 +849,8 @@ make a huge difference for VAG.</p>
 
 
 
-<h3 id="monocle_portal.RecordFlags.TELEPORT_DIRECTIONS" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">TELEPORT_DIRECTIONS</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">2</span></code>
+<h3 id="monocle_portal.RecordFlags.TELEPORT_COLORS" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">TELEPORT_COLORS</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">2</span></code>
 
 </h3>
 
@@ -969,6 +982,8 @@ make a huge difference for VAG.</p>
 
 
     <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="enum.IntEnum">IntEnum</span></code></p>
 
 
 
@@ -1059,17 +1074,16 @@ make a huge difference for VAG.</p>
 
 
     <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="enum.IntEnum">IntEnum</span></code></p>
 
 
 
         <p>The portal game version.</p>
-<p>The game versions must not match exactly. As far as I have tested, all
-unpack versions and all steampipe versions behave the same, respectively.
-The main difference comes down to floating point operations being done in
-the x87 floating point stack vs the XMM registers. Nevertheless, the exact
-floating point arithmetic was copied from versions listed here and is made
-to be expandable in the future should we ever discover a third version
-which behaves differently.</p>
+<p>The main difference in behavior across game versions comes down to floating
+point operations being done with the x87 floating point stack vs the XMM
+registers. The assembly code was pulled from the values listed below, but
+versions like 3420 and 4104 <em>should</em> have the same behavior as 5135.</p>
 
 
 
@@ -1092,15 +1106,15 @@ which behaves differently.</p>
 
 
 
-<h3 id="monocle_portal.GameVersion.V_5135" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">V_5135</span> <span class="o">=</span> <span class="mi">5135</span></code>
+<h3 id="monocle_portal.GameVersion.PRE_STEAMPIPE" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">PRE_STEAMPIPE</span> <span class="o">=</span> <span class="mi">5135</span></code>
 
 </h3>
 
 
     <div class="doc doc-contents ">
 
-        <p>An 'unpack-like' version.</p>
+        <p>An unpack-like version (i.e. version 5135 or earlier).</p>
 
     </div>
 
@@ -1115,15 +1129,15 @@ which behaves differently.</p>
 
 
 
-<h3 id="monocle_portal.GameVersion.V_9862575" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">V_9862575</span> <span class="o">=</span> <span class="mi">9862575</span></code>
+<h3 id="monocle_portal.GameVersion.STEAMPIPE" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">STEAMPIPE</span> <span class="o">=</span> <span class="mi">9862575</span></code>
 
 </h3>
 
 
     <div class="doc doc-contents ">
 
-        <p>A 'steampipe-like' version.</p>
+        <p>A steampipe-like version.</p>
 
     </div>
 
@@ -1187,8 +1201,11 @@ which behaves differently.</p>
               <div class="doc-md-description">
                 <p>If set, the entity will first be
 projected as close as possible behind the entry portal's plane
-before any teleports are done. If record_flags has the ENTITY flag,
-the first entity in ChainResult.entities will be this projected entity.</p>
+before any teleports are done. If record_flags has the
+<a class="autorefs autorefs-internal" title="            ENTITY = 1 << 0" href="#monocle_portal.RecordFlags.ENTITY">Entity</a> flag, the first entity
+in ChainResult.entities will be this projected entity. This is
+useful to remove the need of manually placing the entity as close
+to behind the portal as possible.</p>
               </div>
             </li>
             <li>
@@ -1218,8 +1235,8 @@ command to teleport the player into the portal from far away.</p>
                 <p>True if the player would be in a passable
 space if they were at the map origin. For example, this would
 be True in 02/04 (assuming there isn't something placed at the
-origin), but always False in 09/10. This mostly matters for chains
-where the cumulative teleport count is 0.</p>
+origin), but always False in 09/10. This mostly matters for
+teleport chains where the cumulative teleport count is 0.</p>
               </div>
             </li>
             <li>
@@ -1227,8 +1244,9 @@ where the cumulative teleport count is 0.</p>
                   (<code>RecordFlag</code>)
               –
               <div class="doc-md-description">
-                <p>Determine what is recorded about the chain.
-See ChainResult for more details.</p>
+                <p>Determine what is recorded about the
+teleport chain. See <a class="autorefs autorefs-internal" title="            ChainResult" href="#monocle_portal.ChainResult">ChainResult</a> for
+more details.</p>
               </div>
             </li>
             <li>
@@ -1306,8 +1324,8 @@ simulated by both portals.</p>
               –
               <div class="doc-md-description">
                 <p>If True, the chain would have more than
-ChainOptions.max_teleports, and the results are only accurate up to
-that many teleports.</p>
+<a class="autorefs autorefs-internal" title="            ChainOptions" href="#monocle_portal.ChainOptions">max_teleports</a>, then
+the results are only accurate up to that many teleports.</p>
               </div>
             </li>
             <li>
@@ -1327,29 +1345,33 @@ that many teleports.</p>
 the exit portal as -1, and sum up the total, we end up with a
 single number that represents the final position of the entity.
 Common values include:</p>
-<pre><code>- +1 is a normal teleport.
-- -1 is a normal angle glitch.
-- 0 would be e.g. getting stuck in the wall portal in 05 unable to move
-- anything else is a more exotic angle glitch
-</code></pre>
+<ul>
+<li>+1 is a normal teleport.</li>
+<li>-1 is a normal angle glitch.</li>
+<li>0 would be e.g. getting stuck in a wall portal in 05 unable to move</li>
+<li>anything else is a more exotic angle glitch</li>
+</ul>
               </div>
             </li>
             <li>
               <b><code>final_entity</code></b>
-                  (<code><a class="autorefs autorefs-internal" title="            Entity (monocle_portal.chain.Entity)" href="#monocle_portal.Entity">Entity</a></code>)
+                  (<code><a class="autorefs autorefs-internal" title="            PlayerEntity (monocle_portal.chain.PlayerEntity)" href="#monocle_portal.PlayerEntity">PlayerEntity</a> | <a class="autorefs autorefs-internal" title="            BallEntity (monocle_portal.chain.BallEntity)" href="#monocle_portal.BallEntity">BallEntity</a></code>)
               –
               <div class="doc-md-description">
-                <p>The final position of the entity after all teleports.</p>
+                <p>The final position of the
+entity after all teleports.</p>
               </div>
             </li>
             <li>
               <b><code>entities</code></b>
-                  (<code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="            Entity (monocle_portal.chain.Entity)" href="#monocle_portal.Entity">Entity</a>, ...] | None</code>)
+                  (<code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="            PlayerEntity (monocle_portal.chain.PlayerEntity)" href="#monocle_portal.PlayerEntity">PlayerEntity</a> | <a class="autorefs autorefs-internal" title="            BallEntity (monocle_portal.chain.BallEntity)" href="#monocle_portal.BallEntity">BallEntity</a>, ...] | None</code>)
               –
               <div class="doc-md-description">
-                <p>If <code>ChainOptions.record_flags</code> has
-the <code>ENTITY</code> flag, this has the initial entity and each intermediate
-entity after each teleport. Has 'total_teleports + 1' elements.</p>
+                <p>If
+<a class="autorefs autorefs-internal" title="            ChainOptions" href="#monocle_portal.ChainOptions">record_flags</a> has the
+<a class="autorefs autorefs-internal" title="            ENTITY = 1 << 0" href="#monocle_portal.RecordFlags.ENTITY">ENTITY</a> flag,
+this has the initial entity and each intermediate entity after each
+teleport. Has <code>total_teleports + 1</code> elements.</p>
               </div>
             </li>
             <li>
@@ -1358,20 +1380,23 @@ entity after each teleport. Has 'total_teleports + 1' elements.</p>
               –
               <div class="doc-md-description">
                 <p>If
-<code>ChainOptions.record_flags</code> has the <code>PORTAL_PLANE_DIFFS</code> flag, this has
-the distance to nearby portals. This is only applicable when the
+<a class="autorefs autorefs-internal" title="            ChainOptions" href="#monocle_portal.ChainOptions">record_flags</a> has the
+<a class="autorefs autorefs-internal" title="            PORTAL_PLANE_DIFFS = 1 << 1" href="#monocle_portal.RecordFlags.PORTAL_PLANE_DIFFS">PORTAL_PLANE_DIFFS</a> flag,
+this has the distance to nearby portals. This is only applicable when the
 cumulative teleport is 0 or 1 (at entry or exit, respectively),
-otherwise the plane diff is None. Has 'total_teleports + 1' elements.</p>
+otherwise the plane diff is None. Has <code>total_teleports + 1</code> elements.</p>
               </div>
             </li>
             <li>
-              <b><code>teleport_directions</code></b>
+              <b><code>teleport_colors</code></b>
                   (<code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="            Color (monocle_portal.chain.Color)" href="#monocle_portal.Color">Color</a>, ...] | None</code>)
               –
               <div class="doc-md-description">
-                <p>If <code>ChainOptions.record_flags</code>
-has the TELEPORT_DIRECTIONS flag, has a list of all portals that
-did each teleport. Has 'total_teleports' elements.</p>
+                <p>If
+<a class="autorefs autorefs-internal" title="            ChainOptions" href="#monocle_portal.ChainOptions">record_flags</a> has the
+<a class="autorefs autorefs-internal" title="            TELEPORT_COLORS = 1 << 2" href="#monocle_portal.RecordFlags.TELEPORT_COLORS">TELEPORT_COLORS</a> flag,
+this has a list of portals that did each teleport. Has
+<code>total_teleports</code> elements.</p>
               </div>
             </li>
             <li>
@@ -1379,8 +1404,10 @@ did each teleport. Has 'total_teleports' elements.</p>
                   (<code><span title="str">str</span> | None</code>)
               –
               <div class="doc-md-description">
-                <p>If <code>ChainOptions.record_flags</code> has the <code>MINI_DUMP</code>
-flag, this has a string that can be printed to stdout that visually
+                <p>If
+<a class="autorefs autorefs-internal" title="            ChainOptions" href="#monocle_portal.ChainOptions">record_flags</a> has the
+<a class="autorefs autorefs-internal" title="            MINI_DUMP = 1 << 100" href="#monocle_portal.RecordFlags.MINI_DUMP">MINI_DUMP</a> flag,
+this has a string that can be printed to stdout that visually
 shows the teleports that happened in the chain.</p>
               </div>
             </li>
@@ -1389,10 +1416,12 @@ shows the teleports that happened in the chain.</p>
                   (<code><span title="str">str</span> | None</code>)
               –
               <div class="doc-md-description">
-                <p>If <code>ChainOptions.record_flags</code> has the
-<code>FLOWCHART_DUMP</code> flag, this has a string dump that can be exported to
-a graphviz (.gv) file. This flowchart is a compact representation of
-every portal Touch() call as well as the teleport queue.</p>
+                <p>If
+<a class="autorefs autorefs-internal" title="            ChainOptions" href="#monocle_portal.ChainOptions">record_flags</a> has the
+<a class="autorefs autorefs-internal" title="            FLOWCHART_DUMP = 1 << 101" href="#monocle_portal.RecordFlags.FLOWCHART_DUMP">FLOWCHART_DUMP</a> flag,
+this has a string dump that can be exported to a graphviz (.gv)
+file. This flowchart is a compact representation of every portal
+Touch() call as well as the teleport queue.</p>
               </div>
             </li>
             <li>
@@ -1400,12 +1429,14 @@ every portal Touch() call as well as the teleport queue.</p>
                   (<code><span title="str">str</span> | None</code>)
               –
               <div class="doc-md-description">
-                <p>If <code>ChainOptions.record_flags</code> has the
-<code>PRECISION_DUMP</code> flag, this has a string dump that can be exported to
-a csv file. This file contains the exact floating point values of
-all relevant fields that were involved in the chain. The same
-process is repeated using doubles (treating this as the ground
-truth), and an error is shown for the float vs double values.</p>
+                <p>If
+<a class="autorefs autorefs-internal" title="            ChainOptions" href="#monocle_portal.ChainOptions">record_flags</a> has the
+<a class="autorefs autorefs-internal" title="            PRECISION_DUMP = 1 << 102" href="#monocle_portal.RecordFlags.PRECISION_DUMP">PRECISION_DUMP</a> flag,
+this has a string dump that can be exported to a csv file. This
+file contains the exact floating point values of all relevant
+fields that were involved in the chain. The same process is
+repeated using doubles (treating this as the ground truth), and an
+error is shown for the float vs double values.</p>
               </div>
             </li>
             <li>
@@ -1413,7 +1444,7 @@ truth), and an error is shown for the float vs double values.</p>
                   (<code><span title="str">str</span> | None</code>)
               –
               <div class="doc-md-description">
-                <p>If a precision_dump was made,
+                <p>If a <code>precision_dump</code> was made,
 this returns that dump as a graphviz format which shows the float,
 double, and error values for all relevant fields that were involved
 in the chain. It also shows a dependency of the fields (portal
@@ -1470,7 +1501,7 @@ to calculate new entity position, etc).</p>
 
         <p>A distance from a point to a portal plane in float ulps.</p>
 <p>The number of ulps is always positive and can represent a point in front of
-<em>or</em> behind the portal plane. The point is always nudged only in a single
+<em>or</em> behind the portal plane. The distance is measured in a single
 dimension along the portal's greatest normal component.</p>
 <pre><code>v behind v         v in front v
 1        0 |-&gt;     1          2
@@ -1501,7 +1532,7 @@ dimension along the portal's greatest normal component.</p>
                   (<code><span title="int">int</span></code>)
               –
               <div class="doc-md-description">
-                <p>Which axis the point was nudge on (x=0,y=1,z=2) along the portal normal.</p>
+                <p>Which axis the distance is measured on (x=0,y=1,z=2) along the portal normal.</p>
               </div>
             </li>
             <li>
@@ -1509,7 +1540,7 @@ dimension along the portal's greatest normal component.</p>
                   (<code><span title="bool">bool</span></code>)
               –
               <div class="doc-md-description">
-                <p>If ShouldTeleport was initially true.</p>
+                <p>If CProp_Portal::ShouldTeleport was initially true.</p>
               </div>
             </li>
         </ul>
@@ -1606,10 +1637,10 @@ dimension along the portal's greatest normal component.</p>
 tick. This function iterates through that process (up to a maximum number
 of teleports), provides the final entity position, and possibly other more
 detailed information about the "teleport chain". The logic starts with the
-assumption that the entry_portal's Touch() function was called with the
-given entity, even if it is really far away.</p>
-<p>This function is meant to simulate portal teleport code <em>exactly</em> down to
-floating-point precision. All float-like arrays accept any float sequence
+assumption that the <a class="autorefs autorefs-internal" title="            ChainOptions" href="#monocle_portal.ChainOptions">entry_portal's</a> Touch()
+function was called with the given entity, even if it is really far away.</p>
+<p>This function is meant to simulate portal teleports code <em>exactly</em> down to
+floating-point precision. All float-like arrays fields accept any float sequence
 but are eventually converted to float32 to copy game code. All returned
 positions are also returned as numpy float32 arrays. For this reason, it is
 recommended to pass in all positions &amp; angles as float32 arrays.</p>
@@ -1635,7 +1666,7 @@ recommended to pass in all positions &amp; angles as float32 arrays.</p>
             </li>
             <li>
               <b><code>entity</code></b>
-                  (<code><a class="autorefs autorefs-internal" title="            Entity (monocle_portal.chain.Entity)" href="#monocle_portal.Entity">Entity</a></code>)
+                  (<code><a class="autorefs autorefs-internal" title="            PlayerEntity (monocle_portal.chain.PlayerEntity)" href="#monocle_portal.PlayerEntity">PlayerEntity</a> | <a class="autorefs autorefs-internal" title="            BallEntity (monocle_portal.chain.BallEntity)" href="#monocle_portal.BallEntity">BallEntity</a></code>)
               –
               <div class="doc-md-description">
                 <p>The entity being teleported.</p>
@@ -1811,7 +1842,6 @@ reproduce the game's values exactly.</p>
     <script>var base_url = "..";</script>
     <script src="../js/theme_extra.js"></script>
     <script src="../js/theme.js"></script>
-      <script src="../search/main.js"></script>
     <script>
         jQuery(function () {
             SphinxRtdTheme.Navigation.enable(true);

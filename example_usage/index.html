@@ -33,11 +33,7 @@
     <div class="wy-side-scroll">
       <div class="wy-side-nav-search">
           <a href=".." class="icon icon-home"> Monocle Portal
-        </a><div role="search">
-  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
-      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
-  </form>
-</div>
+        </a>
       </div>
 
       <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
@@ -52,7 +48,7 @@
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="../api/">API</a>
+                <li class="toctree-l1"><a class="reference internal" href="../api/">API Reference</a>
                 </li>
               </ul>
       </div>
@@ -100,7 +96,7 @@ player = mon.PlayerEntity.from_center(
 )
 
 # the real juice of the library
-result = mon.generate_chain(portal_pair, entity)
+result = mon.generate_chain(portal_pair, player)
 
 # should print -1 corresponding to a VAG
 print(result.cumulative_teleports)
@@ -110,12 +106,85 @@ print(result.cumulative_teleports)
 print(result.final_entity)
 
 </code></pre>
+<p>More advanced usage with <code>ChainOptions</code>:</p>
+<pre><code class="language-py">import monocle_portal as mon
+
+blue = mon.Portal((1544.0061, 1962.7953, 72.13289), (88.727905, 159.34454, 0.))
+orange = mon.Portal((1521.7782, 1960.628, 342.9223), (87.48909, 173.58371, 0.))
+portal_pair = mon.PortalPair(blue, orange, last_placed=mon.Color.BLUE)
+
+# line up portal center with player center,
+# by default this would not trigger a VAG (player wouldn't be behind the portal)
+player = mon.PlayerEntity.from_center(blue.pos, crouched=False)
+
+opts = mon.ChainOptions(
+    # steampipe-specific crash (default is 5135)
+    game_version = mon.GameVersion.STEAMPIPE,
+    # put the entity as close to 'behind the portal' as possible before teleporting it
+    project_to_first_portal=True,
+    # more than MAX_EDICTS teleports is guaranteed to crash the game,
+    # though in practice you can crash with much lower numbers
+    max_teleports = 2048,
+)
+# record a minidump string
+opts.record_flags |= mon.RecordFlags.MINI_DUMP
+
+result = mon.generate_chain(portal_pair, player, opts)
+
+# should print True (more than 2048 teleports -&gt; crash)
+print(result.max_teleports_exceeded)
+
+# where the player was nudged to before attempting the teleport, should print:
+# PlayerEntity(origin=array([1544.0061, 1962.7953,   36.1329], dtype=float32), crouched=False)
+print(result.entities[0])
+
+# you can test this in game (see the docs for how to use these)
+print(portal_pair.new_location_cmd())
+print(result.entities[0].get_setpos_cmd())
+
+# see below
+print(result.mini_dump)
+</code></pre>
+<p>The dump should look something like this:</p>
+<pre><code> 0) ......0|&gt;&lt;|....
+ 1) .......|&gt;&lt;|1...
+ 2) .......|0&lt;|....
+ 3) ...-1..|&gt;&lt;|....
+ 4) .......|0&lt;|....
+ 5) .......|&gt;&lt;|1...
+ 6) .......|0&lt;|....
+ 7) ...-1..|&gt;&lt;|....
+ 8) -2.....|&gt;&lt;|....
+ 9) ...-1..|&gt;&lt;|....
+10) .......|0&lt;|....
+11) ...-1..|&gt;&lt;|....
+12) .......|0&lt;|....
+13) .......|&gt;&lt;|1...
+14) .......|&gt;&lt;|..2.
+15) .......|&gt;&lt;|1...
+16) .......|0&lt;|....
+17) .......|&gt;&lt;|1...
+18) .......|0&lt;|....
+19) ...-1..|&gt;&lt;|....
+20) -2.....|&gt;&lt;|....
+21) ...-1..|&gt;&lt;|....
+22) .......|0&lt;|....
+23) ...-1..|&gt;&lt;|....
+24) .......|0&lt;|....
+25) .......|&gt;&lt;|1...
+
+And so on...
+</code></pre>
+<p>Each line corresponds to the state of the system after a teleport, starting with 0 teleports.
+For simplicity, the portals are shown as facing each other (<code>|&gt;</code> and <code>&lt;|</code>) with the entry portal on the left.
+The number at each step is the cumulative number of teleports and the position of the number is where the entity is at each step.
+If the cumulative teleports is 0 or 1, then the position of the number also shows if the entity was behind or in front of the portal.</p>
               
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
         <a href=".." class="btn btn-neutral float-left" title="Home"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="../api/" class="btn btn-neutral float-right" title="API">Next <span class="icon icon-circle-arrow-right"></span></a>
+        <a href="../api/" class="btn btn-neutral float-right" title="API Reference">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -153,7 +222,6 @@ print(result.final_entity)
     <script>var base_url = "..";</script>
     <script src="../js/theme_extra.js"></script>
     <script src="../js/theme.js"></script>
-      <script src="../search/main.js"></script>
     <script>
         jQuery(function () {
             SphinxRtdTheme.Navigation.enable(true);

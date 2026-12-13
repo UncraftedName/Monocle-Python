@@ -10,7 +10,6 @@ theme:
   name: readthedocs
 
 plugins:
-  - search
   - mkdocstrings:
       locale: en
       handlers:
@@ -22,7 +21,7 @@ plugins:
             show_symbol_type_toc: true
             group_by_category: false
             show_category_heading: true
-            show_bases: false
+            show_bases: true
             docstring_style: google
             show_source: false
             show_root_heading: true
@@ -34,4 +33,4 @@ extra_css:
 nav:
   - Home: index.md
   - Example Usage: example_usage.md
-  - API: api.md
+  - API Reference: api.md

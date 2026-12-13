@@ -222,7 +222,7 @@ static py::object ConvertResultToPython(const mon::TeleportChainParams& params,
                     py::arg("final_entity") = std::move(convertHelper.EntToPy(result.ent)),
                     py::arg("entities") = std::move(p_ents),
                     py::arg("portal_plane_diffs") = std::move(p_plane_diffs),
-                    py::arg("teleport_directions") = std::move(p_tp_dirs),
+                    py::arg("teleport_colors") = std::move(p_tp_dirs),
                     py::arg("mini_dump") = dump_mini,
                     py::arg("flowchart_dump") = dump_flowchart,
                     py::arg("precision_dump") = dump_precision_csv);

@@ -1,7 +1,6 @@
 """A python wrapper of the Monocle library for Portal 1."""
 
 from .chain import (
-    Entity,
     PlayerEntity,
     BallEntity,
     Portal,
@@ -21,7 +20,6 @@ from .chain import (
 __all__ = [
     "generate_chain",
     "angle_matrix",
-    "Entity",
     "PlayerEntity",
     "BallEntity",
     "Portal",

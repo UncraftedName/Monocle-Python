@@ -41,7 +41,7 @@ def test_vag_unpack_result():
 
     assert len(res.entities) == 4
     assert res.entities[-1] == res.final_entity
-    assert list(res.teleport_directions) == [mon.Color.ORANGE, mon.Color.BLUE, mon.Color.BLUE]
+    assert list(res.teleport_colors) == [mon.Color.ORANGE, mon.Color.BLUE, mon.Color.BLUE]
 
     assert list(res.portal_plane_diffs) == [
         mon.PointToPortalUlpDist(n_ulps=0, axis=0, point_was_behind_portal=True),
@@ -55,8 +55,8 @@ def test_vag_unpack_result():
 @pytest.mark.parametrize(
     "gv, expected_cum_tps",
     [
-        pytest.param(mon.GameVersion.V_5135, 1, id="unpack (should fail)"),
-        pytest.param(mon.GameVersion.V_9862575, -1, id="steampipe (should work)"),
+        pytest.param(mon.GameVersion.PRE_STEAMPIPE, 1, id="unpack (should fail)"),
+        pytest.param(mon.GameVersion.STEAMPIPE, -1, id="steampipe (should work)"),
     ],
 )
 def test_vag_steampipe(gv, expected_cum_tps):
@@ -286,7 +286,7 @@ def test_empty_chain():
     res = mon.generate_chain(pp, ent, opts)
 
     assert len(res.entities) == 1
-    assert res.teleport_directions == tuple()
+    assert res.teleport_colors == tuple()
     assert len(res.portal_plane_diffs) == 1
 
 
